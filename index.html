@@ -349,6 +349,8 @@
   <div id="toast" class="hidden fixed bottom-5 end-5 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-lg shadow-lg no-print"></div>
 
   <script>
+    const STORAGE_KEY = 'amal_dental_mvp_v1';
+
     const i18n = {
       fr: {
         clinicName: "Cabinet Dentaire Al Amal", clinicCity: "Kénitra • MVP Démo",
@@ -460,7 +462,25 @@
       ]
     });
 
-    let state = initialData();
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) return JSON.parse(saved);
+      } catch (e) {
+        console.warn('localStorage unavailable, running in memory.');
+      }
+      return initialData();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // Ignore storage quota or private-mode errors
+      }
+    }
+
+    let state = loadState();
 
     const statusMeta = {
       booked:  { fr: 'Confirmé', ar: 'مؤكد', cls: 'bg-slate-100 text-slate-700' },
@@ -491,6 +511,7 @@
         const k = el.getAttribute('data-i18n-placeholder');
         if (i18n[lang][k]) el.placeholder = i18n[lang][k];
       });
+      saveState();
       renderAll();
     }
 
@@ -504,6 +525,7 @@
         btn.classList.toggle('tab-active', active);
         btn.classList.toggle('tab-inactive', !active);
       });
+      saveState();
       renderAll();
     }
 
@@ -520,6 +542,7 @@
       const appt = state.appointments.find(a => a.id === id);
       if (!appt) return;
       appt.status = order[(order.indexOf(appt.status) + 1) % order.length];
+      saveState();
       renderToday();
     }
 
@@ -566,6 +589,7 @@
       const pick = names[Math.floor(Math.random() * names.length)];
       const phone = '06' + Math.floor(10000000 + Math.random() * 89999999);
       state.leads.unshift({ id: Date.now(), name: pick, phone, time: state.lang === 'fr' ? "À l'instant" : 'الآن', source: 'Site Web (0700128980)' });
+      saveState();
       renderLeads();
       showToast(i18n[state.lang].toastLead);
       if (state.activeTab !== 'leads') switchTab('leads');
@@ -576,12 +600,14 @@
       if (idx === -1) return;
       const lead = state.leads.splice(idx, 1)[0];
       state.appointments.push({ id: Date.now(), chair: 1, time: '14:00', name: lead.name, phone: lead.phone, treatment: 'Consultation Web', status: 'booked' });
+      saveState();
       showToast(i18n[state.lang].toastConverted);
       switchTab('today');
     }
 
     function archiveLead(id) {
       state.leads = state.leads.filter(l => l.id !== id);
+      saveState();
       renderLeads();
     }
 
@@ -595,14 +621,18 @@
           <td class="px-4 py-3 font-mono text-xs">${l.phone}</td>
           <td class="px-4 py-3 text-xs text-slate-500">${l.source} • ${l.time}</td>
           <td class="px-4 py-3 text-end space-x-1.5 rtl:space-x-reverse whitespace-nowrap">
-            <a href="tel:0700128980" class="inline-flex items-center px-2 py-1 text-xs rounded border border-slate-200 hover:bg-slate-100"><i data-lucide="phone" class="w-3.5 h-3.5"></i></a>
+            <a href="tel:${l.phone.replace(/\s+/g, '')}" title="Appeler ${l.phone}" class="inline-flex items-center px-2 py-1 text-xs rounded border border-slate-200 hover:bg-slate-100"><i data-lucide="phone" class="w-3.5 h-3.5"></i></a>
             <button onclick="convertLead(${l.id})" class="px-2.5 py-1 text-xs font-semibold rounded-md bg-slate-900 text-white hover:bg-slate-800">${i18n[state.lang].convertBtn}</button>
             <button onclick="archiveLead(${l.id})" class="px-2 py-1 text-xs text-slate-400 hover:text-rose-600"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
           </td>
         </tr>`).join('') || `<tr><td colspan="4" class="text-center py-8 text-sm text-slate-400">—</td></tr>`;
     }
 
-    function selectPatient(id) { state.selectedPatientId = id; renderPatients(); }
+    function selectPatient(id) {
+      state.selectedPatientId = id;
+      saveState();
+      renderPatients();
+    }
 
     function renderPatients() {
       const q = (document.getElementById('global-search')?.value || '').toLowerCase();
@@ -688,13 +718,33 @@
       const p = state.payments.find(x => x.id === state.activePaymentId);
       if (p && amt > 0) {
         const applied = Math.min(amt, p.quote - p.paid);
-        p.paid += applied;
-        state.collectedToday += applied;
-        state.collectedMonth += applied;
-        showToast(i18n[state.lang].toastPaid);
+        if (applied > 0) {
+          p.paid += applied;
+          state.collectedToday += applied;
+          state.collectedMonth += applied;
+
+          const patient = state.patients.find(pt => pt.name === p.patient);
+          if (patient) {
+            patient.balance = Math.max(0, patient.balance - applied);
+            const todayStr = new Date().toLocaleDateString('fr-FR', {
+              day: '2-digit',
+              month: 'short',
+              year: 'numeric'
+            });
+            patient.visits.unshift({
+              date: todayStr,
+              note: `Versement — ${p.treatment}`,
+              paid: applied
+            });
+          }
+
+          saveState();
+          showToast(i18n[state.lang].toastPaid);
+        }
       }
       closeModal('modal-pay');
       renderPayments();
+      renderPatients();
     }
 
     function openReceipt(id) {
@@ -717,6 +767,7 @@
       const item = state.stock.find(s => s.id === id);
       if (!item) return;
       item.qty = Math.max(0, item.qty + delta);
+      saveState();
       renderStock();
     }
 
@@ -762,6 +813,7 @@
         treatment: document.getElementById('appt-treatment').value,
         status: 'booked'
       });
+      saveState();
       e.target.reset();
       closeModal('modal-appt');
       renderToday();
@@ -770,10 +822,13 @@
     function resetDemo() {
       const lang = state.lang;
       const tab = state.activeTab;
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
       state = initialData();
       state.lang = lang;
       state.activeTab = tab;
-      renderAll();
+      saveState();
+      setLang(state.lang);
+      switchTab(state.activeTab);
       showToast(i18n[state.lang].toastReset);
     }
 
@@ -791,8 +846,8 @@
       renderPatients();
     });
 
-    renderAll();
+    setLang(state.lang);
+    switchTab(state.activeTab);
   </script>
 </body>
 </html>
-
