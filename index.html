@@ -1,853 +1,1556 @@
 <!DOCTYPE html>
-<html lang="fr" dir="ltr">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cabinet Dentaire Al Amal — Kénitra | Dashboard MVP</title>
+  <title>ClientLoop ERP — UK Service Business Operations & WhatsApp Retention</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Manrope', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            canvas: '#F8F9FA',
+            borderline: '#E5E7EB',
+            ink: '#0F172A',
+            whatsapp: '#10B981',
+          },
+          boxShadow: {
+            subtle: '0 1px 2px 0 rgb(15 23 42 / 0.03)',
+            card: '0 1px 3px 0 rgb(15 23 42 / 0.04), 0 1px 2px -1px rgb(15 23 42 / 0.02)',
+            focus: '0 0 0 3px rgba(16, 185, 129, 0.14)',
+          },
+        },
+      },
+    };
+  </script>
   <style>
-    :root { --font-fr: 'Manrope', sans-serif; --font-ar: 'Cairo', sans-serif; }
-    body { font-family: var(--font-fr); background: #f8fafc; color: #0f172a; }
-    [dir="rtl"] body { font-family: var(--font-ar); }
-    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 0.875rem; box-shadow: 0 1px 2px rgba(15,23,42,.04); }
-    .tab-active { background: #0f172a; color: #fff; }
-    .tab-inactive { color: #475569; }
-    .tab-inactive:hover { background: #f1f5f9; color: #0f172a; }
-    @media print {
-      body * { visibility: hidden; }
-      #receipt-print-area, #receipt-print-area * { visibility: visible; }
-      #receipt-print-area { position: fixed; inset: 0; background: #fff; padding: 32px; z-index: 9999; }
-      .no-print { display: none !important; }
+    html, body {
+      font-family: 'Manrope', system-ui, -apple-system, sans-serif;
+      background-color: #F8F9FA;
+      color: #0F172A;
+      -webkit-font-smoothing: antialiased;
     }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .view-enter { animation: fadeSlide 0.18s ease-out; }
+
+    .queue-highlight {
+      border-color: #10B981 !important;
+      background-color: #F0FDF4 !important;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12);
+    }
+
+    /* Clean thin scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="bg-[#F8F9FA] text-[#0F172A] min-h-screen flex">
 
-  <!-- Top Header -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 no-print">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebarBackdrop" onclick="toggleMobileSidebar(false)" class="hidden fixed inset-0 bg-slate-900/30 backdrop-blur-[1px] z-30 lg:hidden"></div>
+
+  <!-- Left Sidebar Navigation -->
+  <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-64 bg-white border-r border-[#E5E7EB] flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
+    <!-- Brand -->
+    <div class="h-16 px-5 flex items-center justify-between border-b border-[#E5E7EB]">
       <div class="flex items-center gap-3 min-w-0">
-        <div class="w-9 h-9 rounded-lg bg-slate-900 text-white flex items-center justify-center shrink-0">
-          <i data-lucide="stethoscope" class="w-5 h-5"></i>
+        <div class="w-8 h-8 rounded-lg bg-[#0F172A] text-white flex items-center justify-center shrink-0">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/>
+            <path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>
+          </svg>
         </div>
-        <div class="truncate">
-          <h1 class="font-bold text-sm sm:text-base tracking-tight leading-tight" data-i18n="clinicName">Cabinet Dentaire Al Amal</h1>
-          <p class="text-xs text-slate-500" data-i18n="clinicCity">Kénitra • MVP Démo</p>
-        </div>
-      </div>
-
-      <div class="hidden md:flex items-center flex-1 max-w-xs mx-4 relative">
-        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute start-3 pointer-events-none"></i>
-        <input id="global-search" type="text" placeholder="Rechercher nom ou téléphone..." data-i18n-placeholder="searchPlaceholder"
-               class="w-full ps-9 pe-3 py-1.5 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400" />
-      </div>
-
-      <div class="flex items-center gap-2">
-        <button id="btn-simulate" onclick="simulateWebBooking()"
-                class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
-          <i data-lucide="globe" class="w-3.5 h-3.5"></i>
-          <span data-i18n="simBooking">Simuler réservation web</span>
-        </button>
-
-        <button onclick="resetDemo()" title="Reset Demo"
-                class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-medium transition">
-          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-          <span class="hidden sm:inline" data-i18n="resetDemo">Reset Démo</span>
-        </button>
-
-        <div class="inline-flex rounded-lg border border-slate-200 p-0.5 bg-slate-50">
-          <button id="lang-fr" onclick="setLang('fr')" class="px-2.5 py-1 text-xs font-semibold rounded-md bg-slate-900 text-white">FR</button>
-          <button id="lang-ar" onclick="setLang('ar')" class="px-2.5 py-1 text-xs font-semibold rounded-md text-slate-600">AR</button>
+        <div class="min-w-0">
+          <div class="text-sm font-extrabold tracking-tight text-[#0F172A] truncate">ClientLoop ERP</div>
+          <div id="sidebarBizName" class="text-[11px] font-medium text-slate-500 truncate">Premier Services Ltd</div>
         </div>
       </div>
-    </div>
-  </header>
-
-  <div class="max-w-7xl mx-auto w-full flex-1 flex flex-col lg:flex-row gap-6 px-4 sm:px-6 py-6 no-print">
-    <!-- Sidebar Nav -->
-    <aside class="lg:w-56 shrink-0">
-      <nav class="flex lg:flex-col gap-1 overflow-x-auto pb-2 lg:pb-0">
-        <button onclick="switchTab('today')" data-tab="today" class="nav-btn tab-active flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg text-sm font-medium whitespace-nowrap transition">
-          <i data-lucide="calendar-days" class="w-4 h-4"></i>
-          <span data-i18n="navToday">Aujourd'hui</span>
-        </button>
-        <button onclick="switchTab('leads')" data-tab="leads" class="nav-btn tab-inactive flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-lg text-sm font-medium whitespace-nowrap transition">
-          <span class="flex items-center gap-2.5">
-            <i data-lucide="inbox" class="w-4 h-4"></i>
-            <span data-i18n="navLeads">Demandes Web</span>
-          </span>
-          <span id="leads-badge" class="px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-emerald-600 text-white">2</span>
-        </button>
-        <button onclick="switchTab('patients')" data-tab="patients" class="nav-btn tab-inactive flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg text-sm font-medium whitespace-nowrap transition">
-          <i data-lucide="users" class="w-4 h-4"></i>
-          <span data-i18n="navPatients">Patients</span>
-        </button>
-        <button onclick="switchTab('payments')" data-tab="payments" class="nav-btn tab-inactive flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg text-sm font-medium whitespace-nowrap transition">
-          <i data-lucide="wallet" class="w-4 h-4"></i>
-          <span data-i18n="navPayments">Paiements</span>
-        </button>
-        <button onclick="switchTab('stock')" data-tab="stock" class="nav-btn tab-inactive flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-lg text-sm font-medium whitespace-nowrap transition">
-          <span class="flex items-center gap-2.5">
-            <i data-lucide="package" class="w-4 h-4"></i>
-            <span data-i18n="navStock">Stock</span>
-          </span>
-          <span id="stock-badge" class="hidden px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-amber-500 text-white">0</span>
-        </button>
-      </nav>
-
-      <!-- Mobile simulate button -->
-      <button onclick="simulateWebBooking()" class="sm:hidden mt-3 w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold">
-        <i data-lucide="globe" class="w-3.5 h-3.5"></i>
-        <span data-i18n="simBooking">Simuler réservation web</span>
+      <button onclick="toggleMobileSidebar(false)" class="lg:hidden p-1.5 rounded-lg text-slate-500 hover:bg-slate-100" aria-label="Close menu">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+        </svg>
       </button>
-
-      <!-- Quick Counter -->
-      <div class="hidden lg:block mt-6 card p-4">
-        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-3" data-i18n="todaySummary">Résumé du jour</p>
-        <div class="space-y-2 text-sm">
-          <div class="flex justify-between"><span class="text-slate-600" data-i18n="stBooked">Confirmés</span><span id="cnt-booked" class="font-bold">0</span></div>
-          <div class="flex justify-between"><span class="text-slate-600" data-i18n="stWaiting">En attente</span><span id="cnt-waiting" class="font-bold text-amber-600">0</span></div>
-          <div class="flex justify-between"><span class="text-slate-600" data-i18n="stChair">Au fauteuil</span><span id="cnt-chair" class="font-bold text-blue-600">0</span></div>
-          <div class="flex justify-between"><span class="text-slate-600" data-i18n="stDone">Terminés</span><span id="cnt-done" class="font-bold text-emerald-600">0</span></div>
-        </div>
-      </div>
-    </aside>
-
-    <!-- Main Content -->
-    <main class="flex-1 min-w-0">
-
-      <!-- SCREEN 1: TODAY'S CHAIR BOARD -->
-      <section id="view-today" class="space-y-5">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 class="text-xl font-bold tracking-tight" data-i18n="todayTitle">Planning des Fauteuils</h2>
-            <p class="text-sm text-slate-500" data-i18n="todaySub">Cliquez sur un statut ou envoyez un rappel WhatsApp en un clic.</p>
-          </div>
-          <button onclick="openNewApptModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium">
-            <i data-lucide="plus" class="w-4 h-4"></i>
-            <span data-i18n="newAppt">Nouveau RDV</span>
-          </button>
-        </div>
-
-        <div class="grid md:grid-cols-2 gap-5">
-          <div class="card p-4">
-            <div class="flex items-center justify-between mb-4 pb-2 border-b border-slate-100">
-              <div class="flex items-center gap-2">
-                <span class="w-2.5 h-2.5 rounded-full bg-slate-900"></span>
-                <h3 class="font-bold text-sm" data-i18n="chair1">Fauteuil 1 — Dr. Youssef Benali</h3>
-              </div>
-              <span id="chair1-count" class="text-xs text-slate-500 font-medium"></span>
-            </div>
-            <div id="chair1-list" class="space-y-3"></div>
-          </div>
-
-          <div class="card p-4">
-            <div class="flex items-center justify-between mb-4 pb-2 border-b border-slate-100">
-              <div class="flex items-center gap-2">
-                <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
-                <h3 class="font-bold text-sm" data-i18n="chair2">Fauteuil 2 — Dr. Salma Tazi</h3>
-              </div>
-              <span id="chair2-count" class="text-xs text-slate-500 font-medium"></span>
-            </div>
-            <div id="chair2-list" class="space-y-3"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- SCREEN 2: WEBSITE LEADS -->
-      <section id="view-leads" class="hidden space-y-5">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 class="text-xl font-bold tracking-tight" data-i18n="leadsTitle">Demandes depuis le Site Web</h2>
-            <p class="text-sm text-slate-500" data-i18n="leadsSub">Chaque formulaire Nom + Téléphone arrive ici instantanément.</p>
-          </div>
-        </div>
-
-        <!-- Website -> Desk flow banner -->
-        <div class="rounded-xl border border-slate-200 bg-slate-900 text-white p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="flex items-start gap-3">
-            <div class="w-9 h-9 rounded-lg bg-white/10 flex items-center justify-center shrink-0">
-              <i data-lucide="arrow-right-left" class="w-4 h-4 text-emerald-400"></i>
-            </div>
-            <div>
-              <p class="text-sm font-semibold" data-i18n="flowTitle">Flux automatique : Site Web (3 500 DH) → Bureau de l'accueil</p>
-              <p class="text-xs text-slate-300 mt-0.5" data-i18n="flowDesc">Formulaire relié au numéro 0700128980. Cliquez sur « Convertir en RDV » pour l'ajouter directement au fauteuil.</p>
-            </div>
-          </div>
-          <button onclick="simulateWebBooking()" class="shrink-0 px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition" data-i18n="simShort">+ Tester un Lead</button>
-        </div>
-
-        <div class="card overflow-hidden">
-          <div class="overflow-x-auto">
-            <table class="w-full text-sm">
-              <thead class="bg-slate-50 text-slate-500 text-xs uppercase border-b border-slate-200">
-                <tr>
-                  <th class="text-start px-4 py-3 font-semibold" data-i18n="thPatient">Patient</th>
-                  <th class="text-start px-4 py-3 font-semibold" data-i18n="thPhone">Téléphone</th>
-                  <th class="text-start px-4 py-3 font-semibold" data-i18n="thSource">Source / Heure</th>
-                  <th class="text-end px-4 py-3 font-semibold" data-i18n="thActions">Actions</th>
-                </tr>
-              </thead>
-              <tbody id="leads-table" class="divide-y divide-slate-100"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- SCREEN 3: PATIENTS -->
-      <section id="view-patients" class="hidden space-y-5">
-        <div>
-          <h2 class="text-xl font-bold tracking-tight" data-i18n="patientsTitle">Dossiers Patients</h2>
-          <p class="text-sm text-slate-500" data-i18n="patientsSub">Allergies, historique de visites et galerie Avant / Après en 3 secondes.</p>
-        </div>
-        <div class="grid lg:grid-cols-3 gap-5">
-          <div class="card p-3 space-y-1.5 h-fit" id="patients-list"></div>
-          <div class="lg:col-span-2 card p-5" id="patient-detail"></div>
-        </div>
-      </section>
-
-      <!-- SCREEN 4: PAYMENTS -->
-      <section id="view-payments" class="hidden space-y-5">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 class="text-xl font-bold tracking-tight" data-i18n="payTitle">Paiements & Échéanciers</h2>
-            <p class="text-sm text-slate-500" data-i18n="paySub">Suivez les acomptes pour orthodontie, implants et couronnes sans carnet papier.</p>
-          </div>
-          <button onclick="openReceipt(state.payments[0].id)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-sm font-semibold">
-            <i data-lucide="printer" class="w-4 h-4"></i>
-            <span data-i18n="sampleReceipt">Aperçu Reçu Démo</span>
-          </button>
-        </div>
-
-        <div class="grid sm:grid-cols-3 gap-4">
-          <div class="card p-4">
-            <p class="text-xs text-slate-500 font-medium" data-i18n="kpiToday">Encaissé aujourd'hui</p>
-            <p id="kpi-today" class="text-2xl font-extrabold mt-1">0 DH</p>
-          </div>
-          <div class="card p-4">
-            <p class="text-xs text-slate-500 font-medium" data-i18n="kpiMonth">Encaissé ce mois</p>
-            <p id="kpi-month" class="text-2xl font-extrabold mt-1">0 DH</p>
-          </div>
-          <div class="card p-4">
-            <p class="text-xs text-slate-500 font-medium" data-i18n="kpiPending">Restes à payer</p>
-            <p id="kpi-pending" class="text-2xl font-extrabold text-amber-600 mt-1">0 DH</p>
-          </div>
-        </div>
-
-        <div class="card overflow-hidden">
-          <div class="overflow-x-auto">
-            <table class="w-full text-sm">
-              <thead class="bg-slate-50 text-slate-500 text-xs uppercase border-b border-slate-200">
-                <tr>
-                  <th class="text-start px-4 py-3 font-semibold" data-i18n="thPatient">Patient</th>
-                  <th class="text-start px-4 py-3 font-semibold" data-i18n="thTreatment">Traitement</th>
-                  <th class="text-end px-4 py-3 font-semibold" data-i18n="thQuote">Devis</th>
-                  <th class="text-end px-4 py-3 font-semibold" data-i18n="thPaid">Payé</th>
-                  <th class="text-end px-4 py-3 font-semibold" data-i18n="thRemaining">Reste</th>
-                  <th class="text-end px-4 py-3 font-semibold" data-i18n="thActions">Actions</th>
-                </tr>
-              </thead>
-              <tbody id="payments-table" class="divide-y divide-slate-100"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- SCREEN 5: STOCK -->
-      <section id="view-stock" class="hidden space-y-5">
-        <div>
-          <h2 class="text-xl font-bold tracking-tight" data-i18n="stockTitle">Stock & Consommables</h2>
-          <p class="text-sm text-slate-500" data-i18n="stockSub">Les lignes passent en orange dès que le stock descend sous le seuil minimum.</p>
-        </div>
-        <div class="card overflow-hidden">
-          <table class="w-full text-sm">
-            <thead class="bg-slate-50 text-slate-500 text-xs uppercase border-b border-slate-200">
-              <tr>
-                <th class="text-start px-4 py-3 font-semibold" data-i18n="thItem">Article</th>
-                <th class="text-center px-4 py-3 font-semibold" data-i18n="thMin">Seuil Min</th>
-                <th class="text-center px-4 py-3 font-semibold" data-i18n="thQty">Quantité</th>
-                <th class="text-end px-4 py-3 font-semibold" data-i18n="thStatus">Statut</th>
-              </tr>
-            </thead>
-            <tbody id="stock-table" class="divide-y divide-slate-100"></tbody>
-          </table>
-        </div>
-      </section>
-    </main>
-  </div>
-
-  <!-- MODAL: New Appointment -->
-  <div id="modal-appt" class="hidden fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center p-4 no-print">
-    <div class="bg-white rounded-xl max-w-md w-full p-5 shadow-xl space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="font-bold text-base" data-i18n="newAppt">Nouveau RDV</h3>
-        <button onclick="closeModal('modal-appt')" class="p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
-      </div>
-      <form onsubmit="submitNewAppt(event)" class="space-y-3 text-sm">
-        <input required id="appt-name" type="text" placeholder="Nom du patient" class="w-full px-3 py-2 border border-slate-200 rounded-lg" />
-        <input required id="appt-phone" type="text" placeholder="06 XX XX XX XX" class="w-full px-3 py-2 border border-slate-200 rounded-lg" />
-        <input required id="appt-treatment" type="text" placeholder="Soin (ex: Détartrage, Consultation)" class="w-full px-3 py-2 border border-slate-200 rounded-lg" />
-        <div class="grid grid-cols-2 gap-3">
-          <input required id="appt-time" type="time" value="11:30" class="w-full px-3 py-2 border border-slate-200 rounded-lg" />
-          <select id="appt-chair" class="w-full px-3 py-2 border border-slate-200 rounded-lg">
-            <option value="1">Fauteuil 1</option>
-            <option value="2">Fauteuil 2</option>
-          </select>
-        </div>
-        <button type="submit" class="w-full py-2.5 rounded-lg bg-slate-900 text-white font-semibold hover:bg-slate-800" data-i18n="save">Enregistrer</button>
-      </form>
     </div>
-  </div>
 
-  <!-- MODAL: Add Payment -->
-  <div id="modal-pay" class="hidden fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center p-4 no-print">
-    <div class="bg-white rounded-xl max-w-sm w-full p-5 shadow-xl space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="font-bold text-base" data-i18n="addPayment">Ajouter un versement</h3>
-        <button onclick="closeModal('modal-pay')" class="p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+    <!-- Navigation Links -->
+    <nav id="sidebarNav" class="flex-1 px-3 py-4 space-y-1 overflow-y-auto"></nav>
+
+    <!-- Bottom Mode Notice -->
+    <div class="p-3 m-3 rounded-xl bg-[#F8F9FA] border border-[#E5E7EB]">
+      <div class="flex items-center gap-2 text-xs font-semibold text-[#0F172A]">
+        <span class="w-2 h-2 rounded-full bg-[#10B981]"></span>
+        Manual WhatsApp Mode
       </div>
-      <p id="pay-modal-info" class="text-sm text-slate-600"></p>
-      <form onsubmit="submitPayment(event)" class="space-y-3">
-        <input required id="pay-amount" type="number" min="50" step="50" placeholder="Montant en DH" class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm" />
-        <button type="submit" class="w-full py-2.5 rounded-lg bg-emerald-600 text-white font-semibold hover:bg-emerald-700" data-i18n="confirmPay">Valider le paiement</button>
-      </form>
+      <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">
+        Zero API fees. Every message is sent directly from your own WhatsApp number.
+      </p>
     </div>
-  </div>
+  </aside>
 
-  <!-- MODAL: Printable Receipt -->
-  <div id="modal-receipt" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-xl max-w-md w-full shadow-2xl overflow-hidden">
-      <div id="receipt-print-area" class="p-6 space-y-4">
-        <div class="flex justify-between items-start border-b border-slate-200 pb-4">
-          <div>
-            <h3 class="font-extrabold text-lg" data-i18n="clinicName">Cabinet Dentaire Al Amal</h3>
-            <p class="text-xs text-slate-500">Av. Mohammed V, Kénitra • Tél : 0700128980</p>
-          </div>
-          <span class="text-xs font-mono bg-slate-100 px-2 py-1 rounded" id="rcp-num">#REC-2026</span>
-        </div>
-        <div id="rcp-body" class="space-y-2 text-sm"></div>
-        <div class="pt-6 border-t border-dashed border-slate-300 flex justify-between items-end text-xs text-slate-500">
-          <span data-i18n="rcpThanks">Merci pour votre confiance</span>
-          <div class="w-28 h-12 border border-slate-300 rounded flex items-center justify-center text-[10px] text-slate-400" data-i18n="rcpStamp">Cachet & Signature</div>
+  <!-- Main Column -->
+  <div class="flex-1 lg:pl-64 flex flex-col min-w-0 min-h-screen">
+    <!-- Top Bar Header -->
+    <header class="sticky top-0 z-20 bg-white/95 backdrop-blur-sm border-b border-[#E5E7EB] h-16 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <button onclick="toggleMobileSidebar(true)" class="lg:hidden p-2 -ml-2 rounded-lg text-slate-600 hover:bg-slate-100" aria-label="Open menu">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+          </svg>
+        </button>
+        <div class="min-w-0">
+          <h1 id="topBarTitle" class="text-base sm:text-lg font-bold tracking-tight text-[#0F172A] truncate">Bookings</h1>
+          <p id="topBarSubtitle" class="text-xs text-slate-500 truncate hidden sm:block">Incoming website leads and future bookings ready to schedule.</p>
         </div>
       </div>
-      <div class="bg-slate-50 px-6 py-3 flex justify-end gap-2 no-print border-t border-slate-200">
-        <button onclick="closeModal('modal-receipt')" class="px-3 py-1.5 text-sm rounded-lg border border-slate-200 bg-white" data-i18n="close">Fermer</button>
-        <button onclick="window.print()" class="px-3 py-1.5 text-sm rounded-lg bg-slate-900 text-white font-semibold inline-flex items-center gap-1.5">
-          <i data-lucide="printer" class="w-4 h-4"></i>
-          <span data-i18n="print">Imprimer</span>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="openSettingsModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#E5E7EB] bg-white hover:bg-slate-50 text-xs font-semibold text-[#0F172A] transition shadow-subtle">
+          <svg class="w-3.5 h-3.5 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+          <span>Settings</span>
+        </button>
+        <button onclick="openResetModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#E5E7EB] bg-white hover:bg-rose-50 hover:border-rose-200 hover:text-rose-700 text-xs font-semibold text-slate-700 transition shadow-subtle">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>
+          </svg>
+          <span class="hidden sm:inline">Reset Demo</span>
         </button>
       </div>
-    </div>
+    </header>
+
+    <!-- Dynamic Workspace -->
+    <main id="appMain" class="flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl w-full mx-auto"></main>
   </div>
 
-  <!-- Toast -->
-  <div id="toast" class="hidden fixed bottom-5 end-5 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-lg shadow-lg no-print"></div>
+  <!-- Modal Container -->
+  <div id="modalRoot" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-[2px]">
+    <div id="modalPanel" class="w-full max-w-lg bg-white rounded-2xl border border-[#E5E7EB] shadow-xl overflow-hidden view-enter"></div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastRoot" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2.5rem)] pointer-events-none"></div>
 
   <script>
-    const STORAGE_KEY = 'amal_dental_mvp_v1';
+    // =========================================================================
+    // DEFAULT UK SAMPLE DATA & LOCALSTORAGE
+    // =========================================================================
+    const STORAGE_KEY = 'clientloop_erp_uk_v2';
 
-    const i18n = {
-      fr: {
-        clinicName: "Cabinet Dentaire Al Amal", clinicCity: "Kénitra • MVP Démo",
-        searchPlaceholder: "Rechercher nom ou téléphone...", simBooking: "Simuler réservation web",
-        simShort: "+ Tester un Lead", resetDemo: "Reset Démo",
-        navToday: "Aujourd'hui", navLeads: "Demandes Web", navPatients: "Patients", navPayments: "Paiements", navStock: "Stock",
-        todaySummary: "Résumé du jour", stBooked: "Confirmés", stWaiting: "En attente", stChair: "Au fauteuil", stDone: "Terminés",
-        todayTitle: "Planning des Fauteuils", todaySub: "Cliquez sur un statut ou envoyez un rappel WhatsApp en un clic.",
-        newAppt: "Nouveau RDV", chair1: "Fauteuil 1 — Dr. Youssef Benali", chair2: "Fauteuil 2 — Dr. Salma Tazi",
-        leadsTitle: "Demandes depuis le Site Web", leadsSub: "Chaque formulaire Nom + Téléphone arrive ici instantanément.",
-        flowTitle: "Flux automatique : Site Web (3 500 DH) → Bureau de l'accueil",
-        flowDesc: "Formulaire relié au numéro 0700128980. Cliquez sur « Convertir en RDV » pour l'ajouter directement au fauteuil.",
-        thPatient: "Patient", thPhone: "Téléphone", thSource: "Source / Heure", thActions: "Actions",
-        thTreatment: "Traitement", thQuote: "Devis", thPaid: "Payé", thRemaining: "Reste",
-        thItem: "Article", thMin: "Seuil Min", thQty: "Quantité", thStatus: "Statut",
-        patientsTitle: "Dossiers Patients", patientsSub: "Allergies, historique de visites et galerie Avant / Après en 3 secondes.",
-        payTitle: "Paiements & Échéanciers", paySub: "Suivez les acomptes pour orthodontie, implants et couronnes sans carnet papier.",
-        sampleReceipt: "Aperçu Reçu Démo", kpiToday: "Encaissé aujourd'hui", kpiMonth: "Encaissé ce mois", kpiPending: "Restes à payer",
-        stockTitle: "Stock & Consommables", stockSub: "Les lignes passent en orange dès que le stock descend sous le seuil minimum.",
-        save: "Enregistrer", addPayment: "Ajouter un versement", confirmPay: "Valider le paiement",
-        rcpThanks: "Merci pour votre confiance", rcpStamp: "Cachet & Signature", close: "Fermer", print: "Imprimer",
-        convertBtn: "Convertir en RDV", okStock: "OK", lowStock: "Stock bas", allergy: "ALERTE ALLERGIE / MÉD",
-        balanceOwed: "Reste à payer", visits: "Historique des visites", gallery: "Avant / Après & Radios",
-        toastReset: "Démo réinitialisée avec les données de Kénitra", toastLead: "Nouvelle demande reçue depuis le site web !",
-        toastConverted: "Lead converti et ajouté au Fauteuil 1", toastPaid: "Paiement enregistré avec succès"
-      },
-      ar: {
-        clinicName: "عيادة الأمل لطب الأسنان", clinicCity: "القنيطرة • نسخة تجريبية",
-        searchPlaceholder: "ابحث بالاسم أو الهاتف...", simBooking: "محاكاة حجز من الموقع",
-        simShort: "+ تجربة طلب", resetDemo: "إعادة الضبط",
-        navToday: "اليوم", navLeads: "طلبات الموقع", navPatients: "المرضى", navPayments: "المدفوعات", navStock: "المخزون",
-        todaySummary: "ملخص اليوم", stBooked: "مؤكد", stWaiting: "في الانتظار", stChair: "على الكرسي", stDone: "منتهي",
-        todayTitle: "جدول الكراسي", todaySub: "غيّر الحالة أو أرسل تذكير واتساب بضغطة واحدة.",
-        newAppt: "موعد جديد", chair1: "الكرسي 1 — د. يوسف بنعلي", chair2: "الكرسي 2 — د. سلمى التازي",
-        leadsTitle: "طلبات الحجز من الموقع", leadsSub: "كل طلب (الاسم + الهاتف) يصل هنا فوراً.",
-        flowTitle: "ربط تلقائي: الموقع (3,500 درهم) ← مكتب الاستقبال",
-        flowDesc: "الاستمارة مرتبطة بالرقم 0700128980. اضغط «تحويل لموعد» لإضافته مباشرة إلى الجدول.",
-        thPatient: "المريض", thPhone: "الهاتف", thSource: "المصدر / الوقت", thActions: "إجراءات",
-        thTreatment: "العلاج", thQuote: "التكلفة", thPaid: "المدفوع", thRemaining: "المتبقي",
-        thItem: "المنتج", thMin: "الحد الأدنى", thQty: "الكمية", thStatus: "الحالة",
-        patientsTitle: "ملفات المرضى", patientsSub: "الحساسيات، سجل الزيارات، وصور قبل/بعد في 3 ثوانٍ.",
-        payTitle: "المدفوعات والأقساط", paySub: "تتبع أقساط التقويم والزراعة والتيجان بدون دفاتر ورقية.",
-        sampleReceipt: "معاينة وصل تجريبي", kpiToday: "مداخيل اليوم", kpiMonth: "مداخيل الشهر", kpiPending: "المبالغ المتبقية",
-        stockTitle: "المخزون والمستلزمات", stockSub: "يتحول السطر للون البرتقالي عند انخفاض المخزون عن الحد الأدنى.",
-        save: "حفظ", addPayment: "إضافة دفعة", confirmPay: "تأكيد الدفع",
-        rcpThanks: "شكراً لثقتكم بنا", rcpStamp: "الختم والتوقيع", close: "إغلاق", print: "طباعة",
-        convertBtn: "تحويل لموعد", okStock: "متوفر", lowStock: "مخزون منخفض", allergy: "تنبيه حساسية / أدوية",
-        balanceOwed: "الباقي للأداء", visits: "سجل الزيارات", gallery: "قبل / بعد والأشعة",
-        toastReset: "تمت إعادة ضبط البيانات التجريبية", toastLead: "وصل طلب حجز جديد من الموقع!",
-        toastConverted: "تم تحويل الطلب إلى الكرسي 1", toastPaid: "تم تسجيل الدفعة بنجاح"
-      }
-    };
+    function isoOffsetDays(days) {
+      const d = new Date();
+      d.setDate(d.getDate() + days);
+      return d.toISOString().split('T')[0];
+    }
 
-    const initialData = () => ({
-      lang: 'fr',
-      activeTab: 'today',
-      selectedPatientId: 1,
-      activePaymentId: null,
-      collectedToday: 1200,
-      collectedMonth: 38400,
-      appointments: [
-        { id: 1, chair: 1, time: '09:00', name: 'Karim El Amrani', phone: '0661234567', treatment: 'Détartrage & Polissage', status: 'done' },
-        { id: 2, chair: 1, time: '10:00', name: 'Nadia Bennis', phone: '0663456789', treatment: 'Orthodontie (Contrôle)', status: 'chair' },
-        { id: 3, chair: 1, time: '11:30', name: 'Amine Chraibi', phone: '0670112233', treatment: 'Implant Dentaire', status: 'waiting' },
-        { id: 4, chair: 2, time: '09:30', name: 'Fatima Zahra Idrissi', phone: '0668990011', treatment: 'Couronne Céramique', status: 'done' },
-        { id: 5, chair: 2, time: '11:00', name: 'Mehdi Kettani', phone: '0655443322', treatment: 'Consultation / Devis', status: 'booked' }
-      ],
-      leads: [
-        { id: 101, name: 'Omar Tazi', phone: '0664887766', time: 'Il y a 12 min', source: 'Site Web (0700128980)' },
-        { id: 102, name: 'Sanaa Berrada', phone: '0671223344', time: 'Il y a 45 min', source: 'Site Web (0700128980)' }
-      ],
-      patients: [
-        {
-          id: 1, name: 'Nadia Bennis', phone: '0663456789', allergy: 'Allergie Pénicilline — Prescrire Azithromycine',
-          balance: 4500,
-          visits: [
-            { date: '18 Déc 2026', note: 'Contrôle mensuel bagues haut/bas, changement élastiques.', paid: 800 },
-            { date: '18 Nov 2026', note: 'Pose arc supérieur + bilan photographique.', paid: 1500 },
-            { date: '10 Oct 2026', note: 'Empreintes et devis Orthodontie validé (9 500 DH).', paid: 2700 }
-          ]
+    function getDefaultState() {
+      const today = isoOffsetDays(0);
+      const yesterday = isoOffsetDays(-1);
+      const tomorrow = isoOffsetDays(1);
+      const inThreeDays = isoOffsetDays(3);
+
+      return {
+        activeView: 'bookings',
+        settings: {
+          businessName: 'Premier Services Ltd',
+          reviewLink: 'https://g.page/r/PremierServicesUK/review',
+          reviewTemplate:
+            "Hi {name}, thanks for choosing {business}! We hope you're really happy with the job today. If you have 30 seconds, leaving us an honest review on Google really helps a local business like ours: {link}",
         },
-        {
-          id: 2, name: 'Amine Chraibi', phone: '0670112233', allergy: '',
-          balance: 3000,
-          visits: [
-            { date: '12 Déc 2026', note: 'Pose implant secteur 36, suites simples.', paid: 3000 },
-            { date: '01 Déc 2026', note: 'Scanner CBCT + validation plan de traitement.', paid: 500 }
-          ]
+        offerComposer: {
+          text:
+            "Hi {name}, it's the team at {business}. As a thank you for being a past customer, enjoy 15% off your next booking this month — or refer a friend and you both get 15% off! Just reply here to book a slot.",
         },
-        {
-          id: 3, name: 'Fatima Zahra Idrissi', phone: '0668990011', allergy: 'Hypertension (contrôlée)',
-          balance: 0,
-          visits: [
-            { date: '18 Déc 2026', note: 'Scellement définitif couronne céramique 14.', paid: 1800 }
-          ]
-        }
-      ],
-      payments: [
-        { id: 1, patient: 'Nadia Bennis', treatment: 'Orthodontie Complète', quote: 9500, paid: 5000 },
-        { id: 2, patient: 'Amine Chraibi', treatment: 'Implant Dentaire (36)', quote: 6500, paid: 3500 },
-        { id: 3, patient: 'Fatima Zahra Idrissi', treatment: 'Couronne Céramique', quote: 2500, paid: 2500 }
-      ],
-      stock: [
-        { id: 1, name: 'Gants nitrile (boîtes)', qty: 3, min: 5 },
-        { id: 2, name: 'Anesthésie carpules', qty: 14, min: 10 },
-        { id: 3, name: 'Composite résine A2', qty: 2, min: 4 },
-        { id: 4, name: 'Masques chirurgicaux', qty: 12, min: 5 },
-        { id: 5, name: 'Sachets stérilisation', qty: 4, min: 6 }
-      ]
-    });
+        // Unconfirmed website leads & future scheduled bookings (NOT today's active workboard)
+        bookings: [
+          {
+            id: 'bk-1',
+            name: 'Hannah Abbott',
+            phone: '07700 900412',
+            service: 'Full Inspection & Service',
+            date: '',
+            source: 'Website',
+            price: 180,
+            deposit: 0,
+            notes: 'Requested a morning slot via website form.',
+          },
+          {
+            id: 'bk-2',
+            name: 'Liam Carter',
+            phone: '07700 900819',
+            service: 'Maintenance Package (2 Sessions)',
+            date: tomorrow,
+            source: 'Phone Call',
+            price: 320,
+            deposit: 60,
+            notes: 'Confirmed for tomorrow at 10:00 AM.',
+          },
+          {
+            id: 'bk-3',
+            name: 'Chloe Bennett',
+            phone: '07700 900255',
+            service: 'Standard Deep Clean',
+            date: inThreeDays,
+            source: 'Website',
+            price: 140,
+            deposit: 40,
+            notes: 'Parked outside Unit 4.',
+          },
+        ],
+        // Active jobs scheduled for today
+        todaysJobs: [
+          {
+            id: 'job-1',
+            name: 'Oliver Grant',
+            phone: '07700 900112',
+            service: 'Full System Check & Tune-Up',
+            time: '09:30',
+            price: 220,
+            paid: 100,
+            sessionsLeft: 1,
+            date: today,
+          },
+          {
+            id: 'job-2',
+            name: 'Sophie Turner',
+            phone: '07700 900334',
+            service: 'Standard Service Package',
+            time: '12:00',
+            price: 150,
+            paid: 150,
+            sessionsLeft: 1,
+            date: today,
+          },
+          {
+            id: 'job-3',
+            name: 'James Whitfield',
+            phone: '07700 900678',
+            service: 'Follow-Up Repair Visit',
+            time: '15:00',
+            price: 190,
+            paid: 50,
+            sessionsLeft: 2,
+            date: today,
+          },
+        ],
+        // Completed jobs sitting in the Review Queue (stays here with status + notes)
+        finishedJobs: [
+          {
+            id: 'fin-1',
+            name: 'Daniel Hughes',
+            phone: '07700 900501',
+            service: 'Premium Callout Service',
+            completedDate: today,
+            amountPaid: 210,
+            reviewStatus: 'Not Sent', // Not Sent | Message Sent | Reviewed
+            note: '',
+          },
+          {
+            id: 'fin-2',
+            name: 'Amelia Patel',
+            phone: '07700 900742',
+            service: 'Annual Maintenance Check',
+            completedDate: yesterday,
+            amountPaid: 160,
+            reviewStatus: 'Message Sent',
+            note: 'Opened WhatsApp yesterday afternoon.',
+          },
+        ],
+        // Deduplicated list for Past Clients / Offers WhatsApp queue
+        pastClients: [
+          {
+            id: 'pc-1',
+            name: 'Amelia Patel',
+            phone: '07700 900742',
+            lastService: 'Annual Maintenance Check',
+            lastDate: yesterday,
+            offerSent: false,
+          },
+          {
+            id: 'pc-2',
+            name: 'George Mason',
+            phone: '07700 900909',
+            lastService: 'Emergency Repair',
+            lastDate: isoOffsetDays(-12),
+            offerSent: true,
+          },
+          {
+            id: 'pc-3',
+            name: 'Emily Foster',
+            phone: '07700 900623',
+            lastService: 'Full Package (3 Sessions)',
+            lastDate: isoOffsetDays(-20),
+            offerSent: false,
+          },
+        ],
+        // Revenue ledger
+        payments: [
+          {
+            id: 'pay-1',
+            clientName: 'Daniel Hughes',
+            service: 'Premium Callout Service',
+            amount: 210,
+            method: 'Card',
+            date: today,
+          },
+          {
+            id: 'pay-2',
+            clientName: 'Sophie Turner',
+            service: 'Standard Service Package',
+            amount: 150,
+            method: 'Bank Transfer',
+            date: today,
+          },
+          {
+            id: 'pay-3',
+            clientName: 'Amelia Patel',
+            service: 'Annual Maintenance Check',
+            amount: 160,
+            method: 'Cash',
+            date: yesterday,
+          },
+          {
+            id: 'pay-4',
+            clientName: 'Oliver Grant',
+            service: 'Full System Check (Deposit)',
+            amount: 100,
+            method: 'Bank Transfer',
+            date: yesterday,
+          },
+        ],
+        // Simple material & stock inventory
+        inventory: [
+          { id: 'inv-1', name: 'Replacement Filter Kit', sku: 'FLT-102', qty: 14, minQty: 5, unitCost: 18 },
+          { id: 'inv-2', name: 'Cleaning Solution (5L)', sku: 'CLN-500', qty: 3, minQty: 6, unitCost: 22 },
+          { id: 'inv-3', name: 'Standard Seal Pack', sku: 'SEL-014', qty: 28, minQty: 10, unitCost: 6.5 },
+          { id: 'inv-4', name: 'Protective Gloves (Box)', sku: 'GLV-200', qty: 2, minQty: 4, unitCost: 9 },
+        ],
+      };
+    }
 
     function loadState() {
       try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) return JSON.parse(saved);
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultState();
+        const parsed = JSON.parse(raw);
+        return { ...getDefaultState(), ...parsed };
       } catch (e) {
-        console.warn('localStorage unavailable, running in memory.');
-      }
-      return initialData();
-    }
-
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {
-        // Ignore storage quota or private-mode errors
+        return getDefaultState();
       }
     }
 
     let state = loadState();
 
-    const statusMeta = {
-      booked:  { fr: 'Confirmé', ar: 'مؤكد', cls: 'bg-slate-100 text-slate-700' },
-      waiting: { fr: 'En attente', ar: 'في الانتظار', cls: 'bg-amber-100 text-amber-800' },
-      chair:   { fr: 'Au fauteuil', ar: 'على الكرسي', cls: 'bg-blue-100 text-blue-800' },
-      done:    { fr: 'Terminé', ar: 'منتهي', cls: 'bg-emerald-100 text-emerald-800' }
-    };
-
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.remove('hidden');
-      clearTimeout(el._t);
-      el._t = setTimeout(() => el.classList.add('hidden'), 2600);
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // Ignore quota warnings gracefully
+      }
     }
 
-    function setLang(lang) {
-      state.lang = lang;
-      document.documentElement.lang = lang;
-      document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
-      document.getElementById('lang-fr').className = lang === 'fr' ? 'px-2.5 py-1 text-xs font-semibold rounded-md bg-slate-900 text-white' : 'px-2.5 py-1 text-xs font-semibold rounded-md text-slate-600';
-      document.getElementById('lang-ar').className = lang === 'ar' ? 'px-2.5 py-1 text-xs font-semibold rounded-md bg-slate-900 text-white' : 'px-2.5 py-1 text-xs font-semibold rounded-md text-slate-600';
-      document.querySelectorAll('[data-i18n]').forEach(el => {
-        const k = el.getAttribute('data-i18n');
-        if (i18n[lang][k]) el.textContent = i18n[lang][k];
-      });
-      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
-        const k = el.getAttribute('data-i18n-placeholder');
-        if (i18n[lang][k]) el.placeholder = i18n[lang][k];
-      });
+    // =========================================================================
+    // HELPERS
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatGBP(num) {
+      const value = Number(num) || 0;
+      return new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' }).format(value);
+    }
+
+    function cleanPhoneForWhatsApp(phone) {
+      let digits = String(phone || '').replace(/\D/g, '');
+      if (digits.startsWith('00')) digits = digits.slice(2);
+      if (digits.startsWith('440')) digits = '44' + digits.slice(3);
+      else if (digits.startsWith('0')) digits = '44' + digits.slice(1);
+      return digits;
+    }
+
+    function buildReviewMessage(clientName) {
+      return (state.settings.reviewTemplate || '')
+        .replace(/{name}/g, clientName)
+        .replace(/{business}/g, state.settings.businessName)
+        .replace(/{link}/g, state.settings.reviewLink);
+    }
+
+    function buildOfferMessage(clientName) {
+      return (state.offerComposer.text || '')
+        .replace(/{name}/g, clientName)
+        .replace(/{business}/g, state.settings.businessName);
+    }
+
+    function showToast(message, type = 'success') {
+      const root = document.getElementById('toastRoot');
+      if (!root) return;
+      const el = document.createElement('div');
+      const color =
+        type === 'warning'
+          ? 'bg-amber-600 text-white'
+          : type === 'error'
+          ? 'bg-rose-600 text-white'
+          : 'bg-[#0F172A] text-white';
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl text-xs font-semibold shadow-lg transition-all duration-200 ${color}`;
+      el.textContent = message;
+      root.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(6px)';
+        setTimeout(() => el.remove(), 220);
+      }, 3200);
+    }
+
+    function openModal(html) {
+      const root = document.getElementById('modalRoot');
+      const panel = document.getElementById('modalPanel');
+      panel.innerHTML = html;
+      root.classList.remove('hidden');
+    }
+
+    function closeModal() {
+      const root = document.getElementById('modalRoot');
+      root.classList.add('hidden');
+    }
+
+    function toggleMobileSidebar(open) {
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('sidebarBackdrop');
+      if (open) {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    function addPastClientIfMissing(name, phone, service, dateStr) {
+      const normPhone = cleanPhoneForWhatsApp(phone);
+      const exists = state.pastClients.some((c) => cleanPhoneForWhatsApp(c.phone) === normPhone && normPhone.length > 0);
+      if (!exists) {
+        state.pastClients.unshift({
+          id: 'pc-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+          name,
+          phone,
+          lastService: service,
+          lastDate: dateStr || isoOffsetDays(0),
+          offerSent: false,
+        });
+      }
+    }
+
+    // Close modal when clicking backdrop
+    document.getElementById('modalRoot').addEventListener('click', (e) => {
+      if (e.target.id === 'modalRoot') closeModal();
+    });
+
+    // =========================================================================
+    // NAVIGATION & HEADER META
+    // =========================================================================
+    const NAV_ITEMS = [
+      {
+        id: 'bookings',
+        label: 'Bookings',
+        subtitle: 'Incoming website leads and future bookings ready to schedule.',
+        icon: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`,
+        badge: () => state.bookings.length,
+      },
+      {
+        id: 'today',
+        label: "Today's Jobs",
+        subtitle: 'Active jobs scheduled for today. Wrap up payments and next dates here.',
+        icon: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>`,
+        badge: () => state.todaysJobs.length,
+      },
+      {
+        id: 'finished',
+        label: 'Finished Jobs',
+        subtitle: 'Review queue. Send direct Google review requests via your WhatsApp.',
+        icon: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
+        badge: () => state.finishedJobs.filter((j) => j.reviewStatus === 'Not Sent').length,
+      },
+      {
+        id: 'offers',
+        label: 'Past Clients / Offers',
+        subtitle: 'Compose offers and send them straight through your WhatsApp queue.',
+        icon: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`,
+        badge: () => state.pastClients.filter((c) => !c.offerSent).length,
+      },
+      {
+        id: 'revenue',
+        label: 'Revenue',
+        subtitle: 'Track money collected this month and remaining balances.',
+        icon: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>`,
+        badge: () => 0,
+      },
+      {
+        id: 'inventory',
+        label: 'Inventory',
+        subtitle: 'Keep track of materials, parts, and low-stock items.',
+        icon: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>`,
+        badge: () => state.inventory.filter((i) => i.qty <= i.minQty).length,
+      },
+    ];
+
+    function navigate(viewId) {
+      state.activeView = viewId;
       saveState();
-      renderAll();
+      toggleMobileSidebar(false);
+      render();
     }
 
-    function switchTab(tab) {
-      state.activeTab = tab;
-      ['today', 'leads', 'patients', 'payments', 'stock'].forEach(t => {
-        document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
-      });
-      document.querySelectorAll('.nav-btn').forEach(btn => {
-        const active = btn.dataset.tab === tab;
-        btn.classList.toggle('tab-active', active);
-        btn.classList.toggle('tab-inactive', !active);
-      });
-      saveState();
-      renderAll();
-    }
+    function renderSidebar() {
+      const bizEl = document.getElementById('sidebarBizName');
+      if (bizEl) bizEl.textContent = state.settings.businessName;
 
-    function waUrl(name, phone, time) {
-      const clean = phone.replace(/\D/g, '').replace(/^0/, '212');
-      const msg = state.lang === 'fr'
-        ? `Bonjour ${name}, rappel de votre rendez-vous aujourd'hui à ${time} au Cabinet Dentaire Al Amal (Kénitra). Merci de confirmer.`
-        : `مرحباً ${name}، نذكركم بموعدكم اليوم على الساعة ${time} في عيادة الأمل لطب الأسنان (القنيطرة). المرجو التأكيد.`;
-      return `https://wa.me/${clean}?text=${encodeURIComponent(msg)}`;
-    }
-
-    function cycleStatus(id) {
-      const order = ['booked', 'waiting', 'chair', 'done'];
-      const appt = state.appointments.find(a => a.id === id);
-      if (!appt) return;
-      appt.status = order[(order.indexOf(appt.status) + 1) % order.length];
-      saveState();
-      renderToday();
-    }
-
-    function renderToday() {
-      const q = (document.getElementById('global-search')?.value || '').toLowerCase();
-      [1, 2].forEach(ch => {
-        const list = state.appointments
-          .filter(a => a.chair === ch && (a.name.toLowerCase().includes(q) || a.phone.includes(q)))
-          .sort((a, b) => a.time.localeCompare(b.time));
-        document.getElementById(`chair${ch}-count`).textContent = `${list.length} RDV`;
-        document.getElementById(`chair${ch}-list`).innerHTML = list.map(a => {
-          const st = statusMeta[a.status];
-          return `
-            <div class="p-3.5 rounded-xl border border-slate-200 hover:border-slate-300 bg-slate-50/50 transition space-y-2.5">
-              <div class="flex items-start justify-between gap-2">
-                <div>
-                  <div class="flex items-center gap-2">
-                    <span class="text-xs font-bold font-mono text-slate-900 bg-white border border-slate-200 px-1.5 py-0.5 rounded">${a.time}</span>
-                    <span class="font-bold text-sm">${a.name}</span>
-                  </div>
-                  <p class="text-xs text-slate-500 mt-1">${a.treatment} • ${a.phone}</p>
-                </div>
-                <button onclick="cycleStatus(${a.id})" class="text-[11px] font-bold px-2.5 py-1 rounded-full ${st.cls} shrink-0">${st[state.lang]}</button>
-              </div>
-              <div class="flex items-center justify-end gap-2 pt-1 border-t border-slate-100">
-                <a href="${waUrl(a.name, a.phone, a.time)}" target="_blank" class="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 hover:text-emerald-800 px-2 py-1 rounded-md bg-emerald-50">
-                  <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WhatsApp
-                </a>
-              </div>
-            </div>`;
-        }).join('') || `<p class="text-xs text-slate-400 text-center py-6">—</p>`;
-      });
-
-      const counts = { booked: 0, waiting: 0, chair: 0, done: 0 };
-      state.appointments.forEach(a => counts[a.status]++);
-      document.getElementById('cnt-booked').textContent = counts.booked;
-      document.getElementById('cnt-waiting').textContent = counts.waiting;
-      document.getElementById('cnt-chair').textContent = counts.chair;
-      document.getElementById('cnt-done').textContent = counts.done;
-    }
-
-    function simulateWebBooking() {
-      const names = ['Yassine Lahlou', 'Kenza El Fassi', 'Rachid Ouazzani', 'Imane Bouzid'];
-      const pick = names[Math.floor(Math.random() * names.length)];
-      const phone = '06' + Math.floor(10000000 + Math.random() * 89999999);
-      state.leads.unshift({ id: Date.now(), name: pick, phone, time: state.lang === 'fr' ? "À l'instant" : 'الآن', source: 'Site Web (0700128980)' });
-      saveState();
-      renderLeads();
-      showToast(i18n[state.lang].toastLead);
-      if (state.activeTab !== 'leads') switchTab('leads');
-    }
-
-    function convertLead(id) {
-      const idx = state.leads.findIndex(l => l.id === id);
-      if (idx === -1) return;
-      const lead = state.leads.splice(idx, 1)[0];
-      state.appointments.push({ id: Date.now(), chair: 1, time: '14:00', name: lead.name, phone: lead.phone, treatment: 'Consultation Web', status: 'booked' });
-      saveState();
-      showToast(i18n[state.lang].toastConverted);
-      switchTab('today');
-    }
-
-    function archiveLead(id) {
-      state.leads = state.leads.filter(l => l.id !== id);
-      saveState();
-      renderLeads();
-    }
-
-    function renderLeads() {
-      const badge = document.getElementById('leads-badge');
-      badge.textContent = state.leads.length;
-      badge.classList.toggle('hidden', state.leads.length === 0);
-      document.getElementById('leads-table').innerHTML = state.leads.map(l => `
-        <tr class="hover:bg-slate-50/70">
-          <td class="px-4 py-3 font-semibold">${l.name}</td>
-          <td class="px-4 py-3 font-mono text-xs">${l.phone}</td>
-          <td class="px-4 py-3 text-xs text-slate-500">${l.source} • ${l.time}</td>
-          <td class="px-4 py-3 text-end space-x-1.5 rtl:space-x-reverse whitespace-nowrap">
-            <a href="tel:${l.phone.replace(/\s+/g, '')}" title="Appeler ${l.phone}" class="inline-flex items-center px-2 py-1 text-xs rounded border border-slate-200 hover:bg-slate-100"><i data-lucide="phone" class="w-3.5 h-3.5"></i></a>
-            <button onclick="convertLead(${l.id})" class="px-2.5 py-1 text-xs font-semibold rounded-md bg-slate-900 text-white hover:bg-slate-800">${i18n[state.lang].convertBtn}</button>
-            <button onclick="archiveLead(${l.id})" class="px-2 py-1 text-xs text-slate-400 hover:text-rose-600"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
-          </td>
-        </tr>`).join('') || `<tr><td colspan="4" class="text-center py-8 text-sm text-slate-400">—</td></tr>`;
-    }
-
-    function selectPatient(id) {
-      state.selectedPatientId = id;
-      saveState();
-      renderPatients();
-    }
-
-    function renderPatients() {
-      const q = (document.getElementById('global-search')?.value || '').toLowerCase();
-      const filtered = state.patients.filter(p => p.name.toLowerCase().includes(q) || p.phone.includes(q));
-      document.getElementById('patients-list').innerHTML = filtered.map(p => `
-        <button onclick="selectPatient(${p.id})" class="w-full text-start px-3 py-2.5 rounded-lg text-sm transition flex items-center justify-between ${p.id === state.selectedPatientId ? 'bg-slate-900 text-white' : 'hover:bg-slate-100 text-slate-800'}">
-          <div><p class="font-semibold">${p.name}</p><p class="text-xs opacity-70 font-mono">${p.phone}</p></div>
-          ${p.allergy ? `<span class="w-2 h-2 rounded-full bg-rose-500"></span>` : ''}
-        </button>`).join('');
-
-      const p = state.patients.find(x => x.id === state.selectedPatientId) || state.patients[0];
-      if (!p) return;
-      document.getElementById('patient-detail').innerHTML = `
-        <div class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-slate-100">
-          <div>
-            <h3 class="text-lg font-bold">${p.name}</h3>
-            <p class="text-xs text-slate-500 font-mono mt-0.5">${p.phone}</p>
-          </div>
-          <span class="px-3 py-1 rounded-full text-xs font-bold ${p.balance > 0 ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">
-            ${i18n[state.lang].balanceOwed}: ${p.balance.toLocaleString()} DH
-          </span>
-        </div>
-        ${p.allergy ? `<div class="mt-4 p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold flex items-center gap-2"><i data-lucide="alert-triangle" class="w-4 h-4 shrink-0"></i><span>${i18n[state.lang].allergy}: ${p.allergy}</span></div>` : ''}
-        <div class="grid md:grid-cols-2 gap-5 mt-5">
-          <div>
-            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">${i18n[state.lang].visits}</h4>
-            <div class="space-y-3">
-              ${p.visits.map(v => `
-                <div class="p-3 rounded-lg bg-slate-50 border border-slate-100 text-xs space-y-1">
-                  <div class="flex justify-between font-bold"><span>${v.date}</span><span class="text-emerald-700">${v.paid} DH</span></div>
-                  <p class="text-slate-600">${v.note}</p>
-                </div>`).join('')}
-            </div>
-          </div>
-          <div>
-            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">${i18n[state.lang].gallery}</h4>
-            <div class="grid grid-cols-2 gap-2.5">
-              <div class="aspect-square rounded-lg bg-slate-100 border border-slate-200 flex flex-col items-center justify-center text-slate-400 text-xs p-2 text-center">
-                <i data-lucide="image" class="w-6 h-6 mb-1"></i> Avant (Oct)
-              </div>
-              <div class="aspect-square rounded-lg bg-emerald-50 border border-emerald-200 flex flex-col items-center justify-center text-emerald-700 text-xs p-2 text-center">
-                <i data-lucide="sparkles" class="w-6 h-6 mb-1"></i> Après (Déc)
-              </div>
-            </div>
-          </div>
-        </div>`;
-    }
-
-    function renderPayments() {
-      const pending = state.payments.reduce((s, x) => s + (x.quote - x.paid), 0);
-      document.getElementById('kpi-today').textContent = state.collectedToday.toLocaleString() + ' DH';
-      document.getElementById('kpi-month').textContent = state.collectedMonth.toLocaleString() + ' DH';
-      document.getElementById('kpi-pending').textContent = pending.toLocaleString() + ' DH';
-
-      document.getElementById('payments-table').innerHTML = state.payments.map(x => {
-        const rem = x.quote - x.paid;
+      const nav = document.getElementById('sidebarNav');
+      nav.innerHTML = NAV_ITEMS.map((item) => {
+        const active = state.activeView === item.id;
+        const count = item.badge();
         return `
-          <tr class="hover:bg-slate-50/70">
-            <td class="px-4 py-3 font-semibold">${x.patient}</td>
-            <td class="px-4 py-3 text-slate-600">${x.treatment}</td>
-            <td class="px-4 py-3 text-end font-mono text-xs">${x.quote.toLocaleString()} DH</td>
-            <td class="px-4 py-3 text-end font-mono text-xs text-emerald-700 font-semibold">${x.paid.toLocaleString()} DH</td>
-            <td class="px-4 py-3 text-end font-mono text-xs font-bold ${rem > 0 ? 'text-amber-600' : 'text-slate-400'}">${rem.toLocaleString()} DH</td>
-            <td class="px-4 py-3 text-end space-x-1.5 rtl:space-x-reverse whitespace-nowrap">
-              ${rem > 0 ? `<button onclick="openPayModal(${x.id})" class="px-2.5 py-1 text-xs font-semibold rounded-md bg-emerald-600 text-white hover:bg-emerald-700">+ DH</button>` : ''}
-              <button onclick="openReceipt(${x.id})" class="px-2.5 py-1 text-xs font-semibold rounded-md border border-slate-200 hover:bg-slate-100">${i18n[state.lang].print}</button>
-            </td>
-          </tr>`;
+          <button onclick="navigate('${item.id}')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold transition ${
+            active
+              ? 'bg-[#0F172A] text-white shadow-subtle'
+              : 'text-slate-600 hover:bg-slate-100 hover:text-[#0F172A]'
+          }">
+            <span class="flex items-center gap-2.5 truncate">
+              <span class="${active ? 'text-white' : 'text-slate-400'}">${item.icon}</span>
+              <span class="truncate">${item.label}</span>
+            </span>
+            ${
+              count > 0
+                ? `<span class="ml-2 px-2 py-0.5 rounded-full text-[11px] font-bold ${
+                    active ? 'bg-white/20 text-white' : item.id === 'inventory' ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-slate-600'
+                  }">${count}</span>`
+                : ''
+            }
+          </button>
+        `;
       }).join('');
     }
 
-    function openPayModal(id) {
-      state.activePaymentId = id;
-      const p = state.payments.find(x => x.id === id);
-      document.getElementById('pay-modal-info').textContent = `${p.patient} — ${p.treatment} (Reste: ${(p.quote - p.paid).toLocaleString()} DH)`;
-      document.getElementById('pay-amount').value = Math.min(500, p.quote - p.paid);
-      document.getElementById('modal-pay').classList.remove('hidden');
-    }
+    function render() {
+      renderSidebar();
+      const meta = NAV_ITEMS.find((i) => i.id === state.activeView) || NAV_ITEMS[0];
+      document.getElementById('topBarTitle').textContent = meta.label;
+      document.getElementById('topBarSubtitle').textContent = meta.subtitle;
 
-    function submitPayment(e) {
-      e.preventDefault();
-      const amt = Number(document.getElementById('pay-amount').value);
-      const p = state.payments.find(x => x.id === state.activePaymentId);
-      if (p && amt > 0) {
-        const applied = Math.min(amt, p.quote - p.paid);
-        if (applied > 0) {
-          p.paid += applied;
-          state.collectedToday += applied;
-          state.collectedMonth += applied;
-
-          const patient = state.patients.find(pt => pt.name === p.patient);
-          if (patient) {
-            patient.balance = Math.max(0, patient.balance - applied);
-            const todayStr = new Date().toLocaleDateString('fr-FR', {
-              day: '2-digit',
-              month: 'short',
-              year: 'numeric'
-            });
-            patient.visits.unshift({
-              date: todayStr,
-              note: `Versement — ${p.treatment}`,
-              paid: applied
-            });
-          }
-
-          saveState();
-          showToast(i18n[state.lang].toastPaid);
-        }
+      const main = document.getElementById('appMain');
+      switch (state.activeView) {
+        case 'bookings':
+          main.innerHTML = renderBookings();
+          break;
+        case 'today':
+          main.innerHTML = renderTodaysJobs();
+          break;
+        case 'finished':
+          main.innerHTML = renderFinishedJobs();
+          break;
+        case 'offers':
+          main.innerHTML = renderOffers();
+          break;
+        case 'revenue':
+          main.innerHTML = renderRevenue();
+          break;
+        case 'inventory':
+          main.innerHTML = renderInventory();
+          break;
+        default:
+          main.innerHTML = renderBookings();
       }
-      closeModal('modal-pay');
-      renderPayments();
-      renderPatients();
     }
 
-    function openReceipt(id) {
-      const p = state.payments.find(x => x.id === id);
-      if (!p) return;
-      const rem = p.quote - p.paid;
-      document.getElementById('rcp-num').textContent = `#REC-${2026}-${p.id}`;
-      document.getElementById('rcp-body').innerHTML = `
-        <div class="flex justify-between"><span class="text-slate-500">${i18n[state.lang].thPatient}</span><span class="font-bold">${p.patient}</span></div>
-        <div class="flex justify-between"><span class="text-slate-500">${i18n[state.lang].thTreatment}</span><span>${p.treatment}</span></div>
-        <div class="border-t border-slate-100 my-2"></div>
-        <div class="flex justify-between"><span class="text-slate-500">${i18n[state.lang].thQuote}</span><span class="font-mono">${p.quote.toLocaleString()} DH</span></div>
-        <div class="flex justify-between"><span class="text-slate-500">${i18n[state.lang].thPaid}</span><span class="font-mono font-bold text-emerald-700">${p.paid.toLocaleString()} DH</span></div>
-        <div class="flex justify-between text-base pt-2 border-t border-slate-200"><span class="font-bold">${i18n[state.lang].thRemaining}</span><span class="font-mono font-extrabold text-amber-600">${rem.toLocaleString()} DH</span></div>`;
-      document.getElementById('modal-receipt').classList.remove('hidden');
-      lucide.createIcons();
+    // =========================================================================
+    // VIEW 1: BOOKINGS (UNCONFIRMED LEADS & FUTURE BOOKINGS)
+    // =========================================================================
+    function renderBookings() {
+      const tbcCount = state.bookings.filter((b) => !b.date).length;
+      const futureCount = state.bookings.filter((b) => !!b.date).length;
+
+      return `
+        <div class="view-enter space-y-5">
+          <!-- Top Summary & CTA -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-xs font-semibold">${tbcCount} Needs Date</span>
+              <span class="px-3 py-1 rounded-full bg-slate-100 border border-[#E5E7EB] text-slate-700 text-xs font-semibold">${futureCount} Future Scheduled</span>
+            </div>
+            <button onclick="openAddBookingModal()" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white text-xs font-semibold transition shadow-subtle">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Add Manual Booking
+            </button>
+          </div>
+
+          <!-- Table Card -->
+          <div class="bg-white border border-[#E5E7EB] rounded-2xl shadow-card overflow-hidden">
+            ${
+              state.bookings.length === 0
+                ? `<div class="p-10 text-center">
+                     <p class="text-sm font-semibold text-[#0F172A]">All caught up!</p>
+                     <p class="text-xs text-slate-500 mt-1">New website leads and future bookings will appear here.</p>
+                   </div>`
+                : `<div class="overflow-x-auto">
+                     <table class="w-full text-left border-collapse">
+                       <thead>
+                         <tr class="border-b border-[#E5E7EB] bg-[#F8F9FA] text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                           <th class="px-5 py-3">Client</th>
+                           <th class="px-5 py-3">Service</th>
+                           <th class="px-5 py-3">Date</th>
+                           <th class="px-5 py-3">Source</th>
+                           <th class="px-5 py-3">Quote</th>
+                           <th class="px-5 py-3 text-right">Actions</th>
+                         </tr>
+                       </thead>
+                       <tbody class="divide-y divide-[#E5E7EB] text-sm">
+                         ${state.bookings
+                           .map((b) => {
+                             const isTbc = !b.date;
+                             return `
+                               <tr class="hover:bg-slate-50/70 transition">
+                                 <td class="px-5 py-3.5">
+                                   <div class="font-bold text-[#0F172A]">${escapeHtml(b.name)}</div>
+                                   <div class="text-xs text-slate-500">${escapeHtml(b.phone)}</div>
+                                 </td>
+                                 <td class="px-5 py-3.5">
+                                   <div class="font-medium text-slate-800">${escapeHtml(b.service)}</div>
+                                   ${b.notes ? `<div class="text-xs text-slate-400 mt-0.5">${escapeHtml(b.notes)}</div>` : ''}
+                                 </td>
+                                 <td class="px-5 py-3.5">
+                                   ${
+                                     isTbc
+                                       ? `<span class="inline-flex px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-[11px] font-semibold">Date TBC</span>`
+                                       : `<span class="text-xs font-semibold text-slate-700">${escapeHtml(b.date)}</span>`
+                                   }
+                                 </td>
+                                 <td class="px-5 py-3.5">
+                                   <span class="inline-flex px-2.5 py-1 rounded-full text-[11px] font-semibold ${
+                                     b.source === 'Website'
+                                       ? 'bg-sky-50 text-sky-700 border border-sky-200'
+                                       : 'bg-slate-100 text-slate-600'
+                                   }">${escapeHtml(b.source)}</span>
+                                 </td>
+                                 <td class="px-5 py-3.5 font-semibold text-[#0F172A]">${formatGBP(b.price)}</td>
+                                 <td class="px-5 py-3.5 text-right whitespace-nowrap space-x-1.5">
+                                   <button onclick="openAssignBookingModal('${b.id}')" class="px-3 py-1.5 rounded-lg border border-[#E5E7EB] bg-white hover:bg-slate-50 text-xs font-semibold text-[#0F172A] transition">
+                                     ${isTbc ? 'Assign Date & Job' : 'Edit Date'}
+                                   </button>
+                                   <button onclick="moveBookingToToday('${b.id}')" class="px-3 py-1.5 rounded-lg bg-[#10B981] hover:bg-emerald-600 text-white text-xs font-semibold transition">
+                                     Move to Today
+                                   </button>
+                                 </td>
+                               </tr>
+                             `;
+                           })
+                           .join('')}
+                       </tbody>
+                     </table>
+                   </div>`
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    function openAddBookingModal() {
+      const today = isoOffsetDays(0);
+      openModal(`
+        <form onsubmit="handleAddBooking(event)" class="p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-bold text-[#0F172A]">Add Manual Booking</h3>
+            <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-slate-600">✕</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Client Name</label>
+              <input name="name" required placeholder="e.g. Sarah Jenkins" class="w-full px-3 py-2 text-sm rounded-xl border border-[#E5E7EB] focus:outline-none focus:ring-2 focus:ring-slate-900/10" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Phone Number (UK)</label>
+              <input name="phone" required placeholder="07700 900123" class="w-full px-3 py-2 text-sm rounded-xl border border-[#E5E7EB] focus:outline-none focus:ring-2 focus:ring-slate-900/10" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Service / Job</label>
+              <input name="service" required placeholder="e.g. Boiler Check" class="w-full px-3 py-2 text-sm rounded-xl border border-[#E5E7EB] focus:outline-none focus:ring-2 focus:ring-slate-900/10" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Booking Date</label>
+              <input name="date" type="date" value="${today}" class="w-full px-3 py-2 text-sm rounded-xl border border-[#E5E7EB] focus:outline-none focus:ring-2 focus:ring-slate-900/10" />
+              <p class="text-[10px] text-slate-400 mt-1">If set to today, it goes straight to Today's Jobs.</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Total Price (£)</label>
+              <input name="price" type="number" step="0.01" min="0" value="120" class="w-full px-3 py-2 text-sm rounded-xl border border-[#E5E7EB] focus:outline-none focus:ring-2 focus:ring-slate-900/10" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Deposit Paid (£)</label>
+              <input name="deposit" type="number" step="0.01" min="0" value="0" class="w-full px-3 py-2 text-sm rounded-xl border border-[#E5E7EB] focus:outline-none focus:ring-2 focus:ring-slate-900/10" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Notes (Optional)</label>
+            <input name="notes" placeholder="Any notes for the job..." class="w-full px-3 py-2 text-sm rounded-xl border border-[#E5E7EB] focus:outline-none focus:ring-2 focus:ring-slate-900/10" />
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-[#E5E7EB] text-xs font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-[#0F172A] text-white text-xs font-semibold hover:bg-slate-800">Save Booking</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function handleAddBooking(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const today = isoOffsetDays(0);
+      const date = (fd.get('date') || '').trim();
+      const entry = {
+        id: 'bk-' + Date.now(),
+        name: fd.get('name').trim(),
+        phone: fd.get('phone').trim(),
+        service: fd.get('service').trim(),
+        date,
+        source: 'Phone Call',
+        price: parseFloat(fd.get('price')) || 0,
+        deposit: parseFloat(fd.get('deposit')) || 0,
+        notes: (fd.get('notes') || '').trim(),
+      };
+
+      if (date === today) {
+        state.todaysJobs.unshift({
+          id: 'job-' + Date.now(),
+          name: entry.name,
+          phone: entry.phone,
+          service: entry.service,
+          time: 'TBC',
+          price: entry.price,
+          paid: entry.deposit,
+          sessionsLeft: 1,
+          date: today,
+        });
+        showToast(`${entry.name} added straight to Today's Jobs`);
+      } else {
+        state.bookings.unshift(entry);
+        showToast(`Booking saved for ${entry.name}`);
+      }
+
+      saveState();
+      closeModal();
+      render();
+    }
+
+    function openAssignBookingModal(id) {
+      const b = state.bookings.find((x) => x.id === id);
+      if (!b) return;
+      const defaultDate = b.date || isoOffsetDays(0);
+      openModal(`
+        <form onsubmit="handleAssignBooking(event, '${b.id}')" class="p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-bold text-[#0F172A]">Schedule Booking — ${escapeHtml(b.name)}</h3>
+            <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-slate-600">✕</button>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Service / Job</label>
+            <input name="service" required value="${escapeHtml(b.service)}" class="w-full px-3 py-2 text-sm rounded-xl border border-[#E5E7EB]" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Date</label>
+              <input name="date" type="date" required value="${escapeHtml(defaultDate)}" class="w-full px-3 py-2 text-sm rounded-xl border border-[#E5E7EB]" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Total Price (£)</label>
+              <input name="price" type="number" step="0.01" min="0" value="${b.price}" class="w-full px-3 py-2 text-sm rounded-xl border border-[#E5E7EB]" />
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-[#E5E7EB] text-xs font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-[#0F172A] text-white text-xs font-semibold hover:bg-slate-800">Confirm Date</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function handleAssignBooking(e, id) {
+      e.preventDefault();
+      const idx = state.bookings.findIndex((x) => x.id === id);
+      if (idx === -1) return;
+      const fd = new FormData(e.target);
+      const b = state.bookings[idx];
+      const newDate = fd.get('date');
+      const newService = fd.get('service').trim();
+      const newPrice = parseFloat(fd.get('price')) || 0;
+      const today = isoOffsetDays(0);
+
+      if (newDate === today) {
+        state.bookings.splice(idx, 1);
+        state.todaysJobs.unshift({
+          id: 'job-' + Date.now(),
+          name: b.name,
+          phone: b.phone,
+          service: newService,
+          time: 'TBC',
+          price: newPrice,
+          paid: b.deposit || 0,
+          sessionsLeft: 1,
+          date: today,
+        });
+        showToast(`${b.name} moved to Today's Jobs`);
+      } else {
+        b.date = newDate;
+        b.service = newService;
+        b.price = newPrice;
+        showToast(`Booking date updated for ${b.name}`);
+      }
+      saveState();
+      closeModal();
+      render();
+    }
+
+    function moveBookingToToday(id) {
+      const idx = state.bookings.findIndex((x) => x.id === id);
+      if (idx === -1) return;
+      const b = state.bookings.splice(idx, 1)[0];
+      state.todaysJobs.unshift({
+        id: 'job-' + Date.now(),
+        name: b.name,
+        phone: b.phone,
+        service: b.service,
+        time: 'TBC',
+        price: b.price || 0,
+        paid: b.deposit || 0,
+        sessionsLeft: 1,
+        date: isoOffsetDays(0),
+      });
+      saveState();
+      render();
+      showToast(`${b.name} moved to Today's Jobs`);
+    }
+
+    // =========================================================================
+    // VIEW 2: TODAY'S JOBS (CARD WORKBOARD + WRAP-UP MODAL)
+    // =========================================================================
+    function renderTodaysJobs() {
+      const totalValue = state.todaysJobs.reduce((sum, j) => sum + (Number(j.price) || 0), 0);
+      const totalBalance = state.todaysJobs.reduce((sum, j) => sum + Math.max(0, (Number(j.price) || 0) - (Number(j.paid) || 0)), 0);
+
+      return `
+        <div class="view-enter space-y-5">
+          <!-- KPI Strip -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-white border border-[#E5E7EB] rounded-2xl p-4 shadow-card">
+              <div class="text-xs font-semibold text-slate-500">Jobs Scheduled Today</div>
+              <div class="text-2xl font-extrabold text-[#0F172A] mt-1">${state.todaysJobs.length}</div>
+            </div>
+            <div class="bg-white border border-[#E5E7EB] rounded-2xl p-4 shadow-card">
+              <div class="text-xs font-semibold text-slate-500">Today's Job Value</div>
+              <div class="text-2xl font-extrabold text-[#0F172A] mt-1">${formatGBP(totalValue)}</div>
+            </div>
+            <div class="bg-white border border-[#E5E7EB] rounded-2xl p-4 shadow-card">
+              <div class="text-xs font-semibold text-slate-500">Balance Left to Collect</div>
+              <div class="text-2xl font-extrabold ${totalBalance > 0 ? 'text-amber-600' : 'text-[#10B981]'} mt-1">${formatGBP(totalBalance)}</div>
+            </div>
+          </div>
+
+          <!-- Job Cards -->
+          ${
+            state.todaysJobs.length === 0
+              ? `<div class="bg-white border border-[#E5E7EB] rounded-2xl p-10 text-center shadow-card">
+                   <p class="text-sm font-bold text-[#0F172A]">No jobs left for today!</p>
+                   <p class="text-xs text-slate-500 mt-1">Move a lead from Bookings or head to Finished Jobs to send review requests.</p>
+                 </div>`
+              : `<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                   ${state.todaysJobs
+                     .map((job) => {
+                       const balance = Math.max(0, (Number(job.price) || 0) - (Number(job.paid) || 0));
+                       return `
+                         <div class="bg-white border border-[#E5E7EB] rounded-2xl p-5 shadow-card flex flex-col justify-between gap-4">
+                           <div>
+                             <div class="flex items-start justify-between gap-2">
+                               <div>
+                                 <h3 class="text-sm font-bold text-[#0F172A]">${escapeHtml(job.name)}</h3>
+                                 <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(job.phone)}</p>
+                               </div>
+                               <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-[11px] font-bold">${escapeHtml(job.time || 'TBC')}</span>
+                             </div>
+                             <div class="mt-3 pt-3 border-t border-[#E5E7EB] space-y-2 text-xs">
+                               <div class="font-semibold text-slate-800">${escapeHtml(job.service)}</div>
+                               <div class="flex items-center justify-between text-slate-500">
+                                 <span>Sessions left:</span>
+                                 <span class="font-bold text-[#0F172A]">${job.sessionsLeft}</span>
+                               </div>
+                               <div class="flex items-center justify-between text-slate-500">
+                                 <span>Total / Paid:</span>
+                                 <span class="font-bold text-[#0F172A]">${formatGBP(job.price)} / ${formatGBP(job.paid)}</span>
+                               </div>
+                               <div class="flex items-center justify-between">
+                                 <span class="text-slate-500">Balance left:</span>
+                                 <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${
+                                   balance > 0 ? 'bg-amber-50 text-amber-700 border border-amber-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                                 }">${balance > 0 ? formatGBP(balance) + ' due' : 'Fully Paid'}</span>
+                               </div>
+                             </div>
+                           </div>
+                           <button onclick="openFinishJobModal('${job.id}')" class="w-full py-2.5 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white text-xs font-semibold transition">
+                             Finished — Wrap Up Job
+                           </button>
+                         </div>
+                       `;
+                     })
+                     .join('')}
+                 </div>`
+          }
+        </div>
+      `;
+    }
+
+    function openFinishJobModal(id) {
+      const job = state.todaysJobs.find((j) => j.id === id);
+      if (!job) return;
+      const remaining = Math.max(0, (Number(job.price) || 0) - (Number(job.paid) || 0));
+
+      openModal(`
+        <form onsubmit="handleFinishJob(event, '${job.id}')" class="p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-base font-bold text-[#0F172A]">Wrap Up Job</h3>
+              <p class="text-xs text-slate-500">${escapeHtml(job.name)} — ${escapeHtml(job.service)}</p>
+            </div>
+            <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-slate-600">✕</button>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Sessions Left</label>
+              <input name="sessionsLeft" type="number" min="0" value="${Math.max(0, job.sessionsLeft - 1)}" class="w-full px-3 py-2 text-sm rounded-xl border border-[#E5E7EB]" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Payment Collected Now (£)</label>
+              <input name="collectNow" type="number" step="0.01" min="0" value="${remaining}" class="w-full px-3 py-2 text-sm rounded-xl border border-[#E5E7EB]" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Payment Method</label>
+              <select name="method" class="w-full px-3 py-2 text-sm rounded-xl border border-[#E5E7EB] bg-white">
+                <option value="Card">Card</option>
+                <option value="Cash">Cash</option>
+                <option value="Bank Transfer">Bank Transfer</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Next Job Date (Optional)</label>
+              <input name="nextDate" type="date" class="w-full px-3 py-2 text-sm rounded-xl border border-[#E5E7EB]" />
+            </div>
+          </div>
+          <div class="flex flex-col sm:flex-row justify-end gap-2 pt-2">
+            <button type="submit" name="action" value="save" class="px-4 py-2.5 rounded-xl border border-[#E5E7EB] bg-white hover:bg-slate-50 text-xs font-semibold text-[#0F172A]">
+              Save Progress
+            </button>
+            <button type="submit" name="action" value="done" class="px-4 py-2.5 rounded-xl bg-[#10B981] hover:bg-emerald-600 text-white text-xs font-semibold">
+              Work is Done → Finished Jobs
+            </button>
+          </div>
+        </form>
+      `);
+    }
+
+    function handleFinishJob(e, id) {
+      e.preventDefault();
+      const idx = state.todaysJobs.findIndex((j) => j.id === id);
+      if (idx === -1) return;
+      const job = state.todaysJobs[idx];
+      const fd = new FormData(e.target);
+      const action = e.submitter?.value || 'done';
+      const sessionsLeft = Math.max(0, parseInt(fd.get('sessionsLeft'), 10) || 0);
+      const collectNow = Math.max(0, parseFloat(fd.get('collectNow')) || 0);
+      const method = fd.get('method') || 'Card';
+      const nextDate = (fd.get('nextDate') || '').trim();
+      const today = isoOffsetDays(0);
+
+      job.paid = (Number(job.paid) || 0) + collectNow;
+      job.sessionsLeft = sessionsLeft;
+
+      if (collectNow > 0) {
+        state.payments.unshift({
+          id: 'pay-' + Date.now(),
+          clientName: job.name,
+          service: job.service,
+          amount: collectNow,
+          method,
+          date: today,
+        });
+      }
+
+      if (nextDate) {
+        state.bookings.unshift({
+          id: 'bk-' + Date.now(),
+          name: job.name,
+          phone: job.phone,
+          service: job.service + ' (Follow-Up)',
+          date: nextDate,
+          source: 'Repeat Booking',
+          price: 0,
+          deposit: 0,
+          notes: 'Scheduled at job wrap-up.',
+        });
+      }
+
+      if (action === 'done') {
+        state.todaysJobs.splice(idx, 1);
+        state.finishedJobs.unshift({
+          id: 'fin-' + Date.now(),
+          name: job.name,
+          phone: job.phone,
+          service: job.service,
+          completedDate: today,
+          amountPaid: job.paid,
+          reviewStatus: 'Not Sent',
+          note: '',
+        });
+        showToast(`${job.name} moved to Finished Jobs (Review Queue)`);
+      } else {
+        showToast(`Progress saved for ${job.name}`);
+      }
+
+      saveState();
+      closeModal();
+      render();
+    }
+
+    // =========================================================================
+    // VIEW 3: FINISHED JOBS (REVIEW QUEUE)
+    // =========================================================================
+    function renderFinishedJobs() {
+      const notSentCount = state.finishedJobs.filter((j) => j.reviewStatus === 'Not Sent').length;
+      const sentCount = state.finishedJobs.filter((j) => j.reviewStatus === 'Message Sent').length;
+      const reviewedCount = state.finishedJobs.filter((j) => j.reviewStatus === 'Reviewed').length;
+
+      return `
+        <div class="view-enter space-y-5">
+          <!-- Info & Counters -->
+          <div class="bg-white border border-[#E5E7EB] rounded-2xl p-4 shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-sm font-bold text-[#0F172A]">Google Review Queue</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Clients stay in this list so you can track review status. Sending a request also adds a copy to Past Clients / Offers.</p>
+            </div>
+            <div class="flex flex-wrap gap-2 shrink-0">
+              <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold">${notSentCount} Not Sent</span>
+              <span class="px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-xs font-semibold">${sentCount} Sent</span>
+              <span class="px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold">${reviewedCount} Reviewed</span>
+            </div>
+          </div>
+
+          <!-- List -->
+          <div class="space-y-3">
+            ${
+              state.finishedJobs.length === 0
+                ? `<div class="bg-white border border-[#E5E7EB] rounded-2xl p-10 text-center text-sm text-slate-500">No finished jobs yet. Complete a job in Today's Jobs to see it here.</div>`
+                : state.finishedJobs
+                    .map((j) => {
+                      const badgeStyle =
+                        j.reviewStatus === 'Reviewed'
+                          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                          : j.reviewStatus === 'Message Sent'
+                          ? 'bg-amber-50 text-amber-700 border-amber-200'
+                          : 'bg-slate-100 text-slate-600 border-slate-200';
+                      return `
+                        <div class="bg-white border border-[#E5E7EB] rounded-2xl p-4 sm:p-5 shadow-card flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                          <div class="min-w-0 flex-1 space-y-2">
+                            <div class="flex flex-wrap items-center gap-2">
+                              <span class="font-bold text-sm text-[#0F172A]">${escapeHtml(j.name)}</span>
+                              <span class="text-xs text-slate-500">• ${escapeHtml(j.phone)}</span>
+                              <span class="text-xs text-slate-400">• ${escapeHtml(j.completedDate)}</span>
+                            </div>
+                            <div class="text-xs text-slate-600">
+                              ${escapeHtml(j.service)} — <span class="font-semibold text-[#0F172A]">${formatGBP(j.amountPaid)}</span> paid
+                            </div>
+                            <input
+                              type="text"
+                              value="${escapeHtml(j.note || '')}"
+                              onchange="updateFinishedNote('${j.id}', this.value)"
+                              placeholder="Add a quick note (e.g. client promised to review tonight)..."
+                              class="w-full max-w-md px-3 py-1.5 text-xs rounded-lg border border-[#E5E7EB] bg-[#F8F9FA] focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900/10"
+                            />
+                          </div>
+                          <div class="flex flex-wrap items-center gap-2 shrink-0">
+                            <button onclick="cycleReviewStatus('${j.id}')" title="Click to change status" class="px-3 py-1.5 rounded-full border text-xs font-semibold transition ${badgeStyle}">
+                              ${escapeHtml(j.reviewStatus)}
+                            </button>
+                            <button onclick="sendReviewRequest('${j.id}')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#10B981] hover:bg-emerald-600 text-white text-xs font-semibold transition">
+                              Send Review Request
+                            </button>
+                          </div>
+                        </div>
+                      `;
+                    })
+                    .join('')
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    function cycleReviewStatus(id) {
+      const job = state.finishedJobs.find((j) => j.id === id);
+      if (!job) return;
+      const order = ['Not Sent', 'Message Sent', 'Reviewed'];
+      const nextIdx = (order.indexOf(job.reviewStatus) + 1) % order.length;
+      job.reviewStatus = order[nextIdx];
+      saveState();
+      render();
+      showToast(`${job.name}: ${job.reviewStatus}`);
+    }
+
+    function updateFinishedNote(id, value) {
+      const job = state.finishedJobs.find((j) => j.id === id);
+      if (!job) return;
+      job.note = value;
+      saveState();
+    }
+
+    function sendReviewRequest(id) {
+      const job = state.finishedJobs.find((j) => j.id === id);
+      if (!job) return;
+      const msg = buildReviewMessage(job.name);
+      const url = `https://wa.me/${cleanPhoneForWhatsApp(job.phone)}?text=${encodeURIComponent(msg)}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+
+      if (job.reviewStatus === 'Not Sent') {
+        job.reviewStatus = 'Message Sent';
+      }
+      addPastClientIfMissing(job.name, job.phone, job.service, job.completedDate);
+      saveState();
+      render();
+      showToast(`WhatsApp opened for ${job.name} & added to Offers list`);
+    }
+
+    // =========================================================================
+    // VIEW 4: PAST CLIENTS / OFFERS (CLEAN TEXT-ONLY WHATSAPP QUEUE)
+    // =========================================================================
+    function renderOffers() {
+      const total = state.pastClients.length;
+      const sentCount = state.pastClients.filter((c) => c.offerSent).length;
+      const nextUnsent = state.pastClients.find((c) => !c.offerSent) || null;
+      const pct = total > 0 ? Math.round((sentCount / total) * 100) : 0;
+
+      return `
+        <div class="view-enter grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- Left Composer Card -->
+          <div class="lg:col-span-5 bg-white border border-[#E5E7EB] rounded-2xl p-5 shadow-card space-y-4">
+            <div>
+              <h2 class="text-sm font-bold text-[#0F172A]">Offer Campaign Composer</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Write your offer once and send it directly to each past client via WhatsApp.</p>
+            </div>
+
+            <div class="rounded-2xl border border-[#E5E7EB] overflow-hidden bg-white p-3.5">
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Offer Message</label>
+              <textarea id="offerTextarea" rows="5" oninput="updateOfferText(this.value)" class="w-full px-3 py-2 text-sm rounded-xl border border-[#E5E7EB] focus:outline-none focus:ring-2 focus:ring-slate-900/10 resize-none">${escapeHtml(state.offerComposer.text)}</textarea>
+              <p class="text-[11px] text-slate-400 mt-1.5">Variables: <code>{name}</code>, <code>{business}</code></p>
+            </div>
+
+            <div class="space-y-2 pt-1">
+              <div class="flex items-center justify-between text-xs font-semibold text-slate-600">
+                <span>Campaign Progress</span>
+                <span>${sentCount} / ${total} sent (${pct}%)</span>
+              </div>
+              <div class="h-2 rounded-full bg-slate-100 overflow-hidden">
+                <div class="h-full bg-[#10B981] transition-all duration-300" style="width:${pct}%"></div>
+              </div>
+              <div class="flex flex-wrap gap-2 pt-2">
+                ${
+                  nextUnsent
+                    ? `<button onclick="openWhatsAppOfferSync('${nextUnsent.id}')" class="flex-1 py-2.5 px-4 rounded-xl bg-[#10B981] hover:bg-emerald-600 text-white text-xs font-semibold transition">
+                         Send Next in Queue (${escapeHtml(nextUnsent.name)})
+                       </button>`
+                    : `<div class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold text-center">
+                         All past clients messaged!
+                       </div>`
+                }
+                <button onclick="resetOfferCampaign()" class="px-3.5 py-2.5 rounded-xl border border-[#E5E7EB] hover:bg-slate-50 text-xs font-semibold text-slate-700 transition">
+                  Reset Queue
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Queue & Client List -->
+          <div class="lg:col-span-7 bg-white border border-[#E5E7EB] rounded-2xl shadow-card overflow-hidden">
+            <div class="px-5 py-4 border-b border-[#E5E7EB] flex items-center justify-between">
+              <h3 class="text-sm font-bold text-[#0F172A]">Past Clients Queue (${total})</h3>
+              <span class="text-xs text-slate-500">Highlighted = next up</span>
+            </div>
+            <div class="p-4 space-y-3">
+              ${
+                state.pastClients.length === 0
+                  ? `<div class="p-6 text-center text-xs text-slate-500">No past clients yet. Send a review request from Finished Jobs to populate this list.</div>`
+                  : state.pastClients
+                      .map((c) => {
+                        const isNext = nextUnsent && nextUnsent.id === c.id;
+                        return `
+                          <div class="p-4 rounded-2xl border border-[#E5E7EB] bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition ${
+                            isNext ? 'queue-highlight' : ''
+                          }">
+                            <div class="min-w-0">
+                              <div class="flex items-center gap-2">
+                                <span class="font-bold text-sm text-[#0F172A]">${escapeHtml(c.name)}</span>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                                  c.offerSent ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'
+                                }">${c.offerSent ? 'Sent' : 'Pending'}</span>
+                              </div>
+                              <div class="text-xs text-slate-500 mt-0.5">${escapeHtml(c.phone)} • Last: ${escapeHtml(c.lastService)} (${escapeHtml(c.lastDate)})</div>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                              <button onclick="copyOfferCaption('${c.id}')" class="px-3 py-1.5 rounded-lg border border-[#E5E7EB] bg-white hover:bg-slate-50 text-xs font-semibold text-[#0F172A] transition">
+                                Copy Message
+                              </button>
+                              <button onclick="openWhatsAppOfferSync('${c.id}')" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition ${
+                                c.offerSent
+                                  ? 'border border-[#E5E7EB] bg-white hover:bg-slate-50 text-slate-700'
+                                  : 'bg-[#10B981] hover:bg-emerald-600 text-white'
+                              }">
+                                ${c.offerSent ? 'Open WhatsApp Again' : 'Open WhatsApp & Mark Sent'}
+                              </button>
+                            </div>
+                          </div>
+                        `;
+                      })
+                      .join('')
+              }
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateOfferText(val) {
+      state.offerComposer.text = val;
+      saveState();
+    }
+
+    async function copyOfferCaption(id) {
+      const client = state.pastClients.find((c) => c.id === id);
+      if (!client) return;
+      const text = buildOfferMessage(client.name);
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(`Message copied for ${client.name}`);
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(`Message copied for ${client.name}`);
+        } catch {
+          showToast('Could not copy message automatically', 'warning');
+        }
+        ta.remove();
+      }
+    }
+
+    function openWhatsAppOfferSync(id) {
+      const client = state.pastClients.find((c) => c.id === id);
+      if (!client) return;
+      const text = buildOfferMessage(client.name);
+      const url = `https://wa.me/${cleanPhoneForWhatsApp(client.phone)}?text=${encodeURIComponent(text)}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+
+      client.offerSent = true;
+      saveState();
+      render();
+      showToast(`Opened WhatsApp for ${client.name} & marked Sent`);
+    }
+
+    function resetOfferCampaign() {
+      state.pastClients.forEach((c) => { c.offerSent = false; });
+      saveState();
+      render();
+      showToast('Offer queue reset — ready for a new campaign');
+    }
+
+    // =========================================================================
+    // VIEW 5: REVENUE
+    // =========================================================================
+    function renderRevenue() {
+      const totalCollected = state.payments.reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
+      const unpaidToday = state.todaysJobs.reduce((sum, j) => sum + Math.max(0, (Number(j.price) || 0) - (Number(j.paid) || 0)), 0);
+
+      return `
+        <div class="view-enter space-y-5">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-white border border-[#E5E7EB] rounded-2xl p-5 shadow-card">
+              <div class="text-xs font-semibold text-slate-500">Collected This Month</div>
+              <div class="text-2xl font-extrabold text-[#0F172A] mt-1">${formatGBP(totalCollected)}</div>
+            </div>
+            <div class="bg-white border border-[#E5E7EB] rounded-2xl p-5 shadow-card">
+              <div class="text-xs font-semibold text-slate-500">Unpaid Balances (Today)</div>
+              <div class="text-2xl font-extrabold text-amber-600 mt-1">${formatGBP(unpaidToday)}</div>
+            </div>
+            <div class="bg-white border border-[#E5E7EB] rounded-2xl p-5 shadow-card">
+              <div class="text-xs font-semibold text-slate-500">Payments Recorded</div>
+              <div class="text-2xl font-extrabold text-[#0F172A] mt-1">${state.payments.length}</div>
+            </div>
+          </div>
+
+          <div class="bg-white border border-[#E5E7EB] rounded-2xl shadow-card overflow-hidden">
+            <div class="px-5 py-4 border-b border-[#E5E7EB]">
+              <h3 class="text-sm font-bold text-[#0F172A]">Recent Payments</h3>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-[#E5E7EB] bg-[#F8F9FA] text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    <th class="px-5 py-3">Date</th>
+                    <th class="px-5 py-3">Client</th>
+                    <th class="px-5 py-3">Service</th>
+                    <th class="px-5 py-3">Method</th>
+                    <th class="px-5 py-3 text-right">Amount</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[#E5E7EB] text-sm">
+                  ${state.payments
+                    .map(
+                      (p) => `
+                        <tr class="hover:bg-slate-50/70">
+                          <td class="px-5 py-3 text-xs font-medium text-slate-500">${escapeHtml(p.date)}</td>
+                          <td class="px-5 py-3 font-semibold text-[#0F172A]">${escapeHtml(p.clientName)}</td>
+                          <td class="px-5 py-3 text-slate-600">${escapeHtml(p.service)}</td>
+                          <td class="px-5 py-3"><span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold">${escapeHtml(p.method)}</span></td>
+                          <td class="px-5 py-3 text-right font-bold text-[#10B981]">${formatGBP(p.amount)}</td>
+                        </tr>
+                      `
+                    )
+                    .join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // VIEW 6: INVENTORY
+    // =========================================================================
+    function renderInventory() {
+      const lowStockCount = state.inventory.filter((i) => i.qty <= i.minQty).length;
+      return `
+        <div class="view-enter space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold">${state.inventory.length} Items Tracked</span>
+              ${
+                lowStockCount > 0
+                  ? `<span class="px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-xs font-semibold">${lowStockCount} Low Stock</span>`
+                  : `<span class="px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold">Stock Healthy</span>`
+              }
+            </div>
+            <button onclick="openAddInventoryModal()" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white text-xs font-semibold transition">
+              + Add Material
+            </button>
+          </div>
+
+          <div class="bg-white border border-[#E5E7EB] rounded-2xl shadow-card overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-[#E5E7EB] bg-[#F8F9FA] text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    <th class="px-5 py-3">Item</th>
+                    <th class="px-5 py-3">SKU</th>
+                    <th class="px-5 py-3">Unit Cost</th>
+                    <th class="px-5 py-3">Status</th>
+                    <th class="px-5 py-3 text-right">Quantity</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[#E5E7EB] text-sm">
+                  ${state.inventory
+                    .map((item) => {
+                      const isLow = item.qty <= item.minQty;
+                      return `
+                        <tr class="hover:bg-slate-50/70">
+                          <td class="px-5 py-3.5 font-bold text-[#0F172A]">${escapeHtml(item.name)}</td>
+                          <td class="px-5 py-3.5 text-xs text-slate-500">${escapeHtml(item.sku)}</td>
+                          <td class="px-5 py-3.5 text-xs font-semibold text-slate-700">${formatGBP(item.unitCost)}</td>
+                          <td class="px-5 py-3.5">
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
+                              isLow ? 'bg-amber-50 text-amber-700 border border-amber-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                            }">${isLow ? 'Low Stock' : 'In Stock'}</span>
+                          </td>
+                          <td class="px-5 py-3.5 text-right whitespace-nowrap">
+                            <div class="inline-flex items-center gap-2">
+                              <button onclick="adjustStock('${item.id}', -1)" class="w-7 h-7 rounded-lg border border-[#E5E7EB] bg-white hover:bg-slate-50 font-bold text-slate-700">-</button>
+                              <span class="w-8 text-center font-bold text-[#0F172A]">${item.qty}</span>
+                              <button onclick="adjustStock('${item.id}', 1)" class="w-7 h-7 rounded-lg border border-[#E5E7EB] bg-white hover:bg-slate-50 font-bold text-slate-700">+</button>
+                            </div>
+                          </td>
+                        </tr>
+                      `;
+                    })
+                    .join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
     }
 
     function adjustStock(id, delta) {
-      const item = state.stock.find(s => s.id === id);
+      const item = state.inventory.find((i) => i.id === id);
       if (!item) return;
       item.qty = Math.max(0, item.qty + delta);
       saveState();
-      renderStock();
+      render();
     }
 
-    function renderStock() {
-      const lowCount = state.stock.filter(s => s.qty <= s.min).length;
-      const badge = document.getElementById('stock-badge');
-      badge.textContent = lowCount;
-      badge.classList.toggle('hidden', lowCount === 0);
-
-      document.getElementById('stock-table').innerHTML = state.stock.map(s => {
-        const low = s.qty <= s.min;
-        return `
-          <tr class="${low ? 'bg-amber-50/70' : ''}">
-            <td class="px-4 py-3 font-medium">${s.name}</td>
-            <td class="px-4 py-3 text-center text-slate-500 font-mono text-xs">${s.min}</td>
-            <td class="px-4 py-3 text-center">
-              <div class="inline-flex items-center gap-2">
-                <button onclick="adjustStock(${s.id}, -1)" class="w-7 h-7 rounded border border-slate-200 bg-white hover:bg-slate-100 font-bold">-</button>
-                <span class="w-6 font-mono font-bold text-sm">${s.qty}</span>
-                <button onclick="adjustStock(${s.id}, 1)" class="w-7 h-7 rounded border border-slate-200 bg-white hover:bg-slate-100 font-bold">+</button>
-              </div>
-            </td>
-            <td class="px-4 py-3 text-end">
-              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${low ? 'bg-amber-200 text-amber-900' : 'bg-emerald-100 text-emerald-800'}">
-                ${low ? i18n[state.lang].lowStock : i18n[state.lang].okStock}
-              </span>
-            </td>
-          </tr>`;
-      }).join('');
+    function openAddInventoryModal() {
+      openModal(`
+        <form onsubmit="handleAddInventory(event)" class="p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-bold text-[#0F172A]">Add Material / Stock Item</h3>
+            <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-slate-600">✕</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Item Name</label>
+              <input name="name" required placeholder="e.g. Copper Pipe (2m)" class="w-full px-3 py-2 text-sm rounded-xl border border-[#E5E7EB]" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">SKU</label>
+              <input name="sku" required placeholder="e.g. CPR-200" class="w-full px-3 py-2 text-sm rounded-xl border border-[#E5E7EB]" />
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Quantity</label>
+              <input name="qty" type="number" min="0" value="10" class="w-full px-3 py-2 text-sm rounded-xl border border-[#E5E7EB]" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Low Alert At</label>
+              <input name="minQty" type="number" min="0" value="3" class="w-full px-3 py-2 text-sm rounded-xl border border-[#E5E7EB]" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Unit Cost (£)</label>
+              <input name="unitCost" type="number" step="0.01" min="0" value="12" class="w-full px-3 py-2 text-sm rounded-xl border border-[#E5E7EB]" />
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-[#E5E7EB] text-xs font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-[#0F172A] text-white text-xs font-semibold hover:bg-slate-800">Add Item</button>
+          </div>
+        </form>
+      `);
     }
 
-    function openNewApptModal() { document.getElementById('modal-appt').classList.remove('hidden'); }
-    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
-
-    function submitNewAppt(e) {
+    function handleAddInventory(e) {
       e.preventDefault();
-      state.appointments.push({
-        id: Date.now(),
-        chair: Number(document.getElementById('appt-chair').value),
-        time: document.getElementById('appt-time').value,
-        name: document.getElementById('appt-name').value,
-        phone: document.getElementById('appt-phone').value,
-        treatment: document.getElementById('appt-treatment').value,
-        status: 'booked'
+      const fd = new FormData(e.target);
+      state.inventory.unshift({
+        id: 'inv-' + Date.now(),
+        name: fd.get('name').trim(),
+        sku: fd.get('sku').trim(),
+        qty: parseInt(fd.get('qty'), 10) || 0,
+        minQty: parseInt(fd.get('minQty'), 10) || 0,
+        unitCost: parseFloat(fd.get('unitCost')) || 0,
       });
       saveState();
-      e.target.reset();
-      closeModal('modal-appt');
-      renderToday();
+      closeModal();
+      render();
+      showToast('Material added to inventory');
     }
 
-    function resetDemo() {
-      const lang = state.lang;
-      const tab = state.activeTab;
-      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
-      state = initialData();
-      state.lang = lang;
-      state.activeTab = tab;
+    // =========================================================================
+    // SETTINGS & RESET MODALS
+    // =========================================================================
+    function openSettingsModal() {
+      openModal(`
+        <form onsubmit="handleSaveSettings(event)" class="p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-bold text-[#0F172A]">Business Settings</h3>
+            <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-slate-600">✕</button>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Business Name</label>
+            <input name="businessName" required value="${escapeHtml(state.settings.businessName)}" class="w-full px-3 py-2 text-sm rounded-xl border border-[#E5E7EB]" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Google Maps Review Link</label>
+            <input name="reviewLink" required value="${escapeHtml(state.settings.reviewLink)}" class="w-full px-3 py-2 text-sm rounded-xl border border-[#E5E7EB]" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Review Request Template</label>
+            <textarea name="reviewTemplate" rows="4" class="w-full px-3 py-2 text-sm rounded-xl border border-[#E5E7EB] resize-none">${escapeHtml(state.settings.reviewTemplate)}</textarea>
+            <p class="text-[11px] text-slate-400 mt-1">Variables: <code>{name}</code>, <code>{business}</code>, <code>{link}</code></p>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-[#E5E7EB] text-xs font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-[#0F172A] text-white text-xs font-semibold hover:bg-slate-800">Save Settings</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function handleSaveSettings(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      state.settings.businessName = fd.get('businessName').trim();
+      state.settings.reviewLink = fd.get('reviewLink').trim();
+      state.settings.reviewTemplate = fd.get('reviewTemplate');
       saveState();
-      setLang(state.lang);
-      switchTab(state.activeTab);
-      showToast(i18n[state.lang].toastReset);
+      closeModal();
+      render();
+      showToast('Business settings saved');
     }
 
-    function renderAll() {
-      renderToday();
-      renderLeads();
-      renderPatients();
-      renderPayments();
-      renderStock();
-      lucide.createIcons();
+    function openResetModal() {
+      openModal(`
+        <div class="p-6 space-y-4">
+          <h3 class="text-base font-bold text-[#0F172A]">Reset Demo Data?</h3>
+          <p class="text-sm text-slate-600">This restores the default UK sample bookings, jobs, reviews, past clients, revenue, and inventory.</p>
+          <div class="flex justify-end gap-2 pt-2">
+            <button onclick="closeModal()" class="px-4 py-2 rounded-xl border border-[#E5E7EB] text-xs font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
+            <button onclick="performReset()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">Reset Everything</button>
+          </div>
+        </div>
+      `);
     }
 
-    document.getElementById('global-search').addEventListener('input', () => {
-      renderToday();
-      renderPatients();
-    });
+    function performReset() {
+      state = getDefaultState();
+      saveState();
+      closeModal();
+      render();
+      showToast('Demo data reset');
+    }
 
-    setLang(state.lang);
-    switchTab(state.activeTab);
+    // Boot application
+    window.addEventListener('DOMContentLoaded', render);
   </script>
 </body>
 </html>
