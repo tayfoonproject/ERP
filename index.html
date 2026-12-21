@@ -661,6 +661,148 @@
       <div class="max-w-[1440px] mx-auto reveal">
         <div class="grid lg:grid-cols-12 gap-8 items-end mb-12">
           <div class="lg:col-span-6">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-blue-100 text-[11px] font-bold uppercase tracking-wider text-solarBlue mb-3 shadow-sm">
+              <span class="w-1.5 h-1.5 rounded-full bg-solarBlue"></span>
+              <span>Customer Stories</span>
+            </div>
+            <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-navy leading-tight">
+              Trusted by Homes &amp; Businesses.
+            </h2>
+          </div>
+          <p class="lg:col-span-6 text-sm sm:text-base text-slate-600 leading-relaxed">
+            Hear directly from property owners who worked with LUMEVOLT to plan, install, and care for their solar systems.
+          </p>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-6">
+          <div class="lift-card bg-white rounded-3xl p-7 border border-slate-200/70 shadow-sm flex flex-col justify-between gap-6">
+            <div>
+              <div class="text-amber-400 text-sm tracking-widest mb-4">★★★★★</div>
+              <p class="text-sm font-medium text-slate-700 leading-relaxed">"The team took time to understand our home and explain the options. We knew what to expect at every stage."</p>
+            </div>
+            <div class="pt-4 border-t border-slate-100">
+              <div class="text-sm font-bold text-navy">Jordan Miller</div>
+              <div class="text-xs text-slate-500">Homeowner • Aurora, CO</div>
+            </div>
+          </div>
+
+          <div class="lift-card bg-white rounded-3xl p-7 border border-slate-200/70 shadow-sm flex flex-col justify-between gap-6">
+            <div>
+              <div class="text-amber-400 text-sm tracking-widest mb-4">★★★★★</div>
+              <p class="text-sm font-medium text-slate-700 leading-relaxed">"Communication was excellent, the installation was organized, and every question was answered clearly."</p>
+            </div>
+            <div class="pt-4 border-t border-slate-100">
+              <div class="text-sm font-bold text-navy">Ava Thompson</div>
+              <div class="text-xs text-slate-500">Homeowner • Lakewood, CO</div>
+            </div>
+          </div>
+
+          <div class="lift-card bg-white rounded-3xl p-7 border border-slate-200/70 shadow-sm flex flex-col justify-between gap-6">
+            <div>
+              <div class="text-amber-400 text-sm tracking-widest mb-4">★★★★★</div>
+              <p class="text-sm font-medium text-slate-700 leading-relaxed">"LUMEVOLT helped us think through our facility's energy needs and presented a practical commercial solution."</p>
+            </div>
+            <div class="pt-4 border-t border-slate-100">
+              <div class="text-sm font-bold text-navy">Daniel Brooks</div>
+              <div class="text-xs text-slate-500">Operations Manager • Commerce City, CO</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="text-center mt-10">
+          <a href="#testimonials-page" onclick="switchView('testimonials'); return false;" class="inline-flex items-center gap-3 pl-6 pr-2.5 py-2.5 rounded-full bg-navy hover:bg-navyDark text-white text-sm font-semibold transition">
+            <span>Read More Customer Stories</span>
+            <span class="w-7 h-7 rounded-full bg-solarBlue text-white flex items-center justify-center font-bold">→</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11. Free Solar Quote Form -->
+    <section id="quote" class="py-24 bg-navy px-5 sm:px-8">
+      <div class="max-w-[1440px] mx-auto grid lg:grid-cols-12 gap-12 items-start reveal">
+        <div class="lg:col-span-5 text-white space-y-6">
+          <div class="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-blue-200">
+            <span class="w-2 h-2 rounded-full bg-spark"></span>
+            <span>Free Solar Assessment</span>
+          </div>
+          <h2 class="text-4xl sm:text-5xl font-extrabold tracking-tight leading-tight">
+            Request Your Free<br />Solar Quote.
+          </h2>
+          <p class="text-sm sm:text-base text-blue-100/85 leading-relaxed">
+            Tell us a little about your property and energy usage. We'll prepare a clear, no-obligation solar plan tailored to your goals.
+          </p>
+          <ul class="space-y-3 pt-2 text-sm text-blue-100">
+            <li class="flex items-center gap-3"><span class="w-5 h-5 rounded-full bg-solarBlue text-white flex items-center justify-center shrink-0"><svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span>No-pressure consultation</span></li>
+            <li class="flex items-center gap-3"><span class="w-5 h-5 rounded-full bg-solarBlue text-white flex items-center justify-center shrink-0"><svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span>Custom system sizing &amp; output estimate</span></li>
+            <li class="flex items-center gap-3"><span class="w-5 h-5 rounded-full bg-solarBlue text-white flex items-center justify-center shrink-0"><svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span>Residential &amp; commercial properties</span></li>
+          </ul>
+        </div>
+
+        <div class="lg:col-span-7 bg-white rounded-3xl p-7 sm:p-9 shadow-2xl">
+          <form id="quoteForm" onsubmit="submitQuoteForm(event)" class="space-y-4">
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-navy mb-1.5">Full Name</label>
+                <input name="name" required placeholder="Jordan Miller" class="w-full px-4 py-3 rounded-xl bg-ice border border-slate-200 text-sm focus:outline-none focus:border-solarBlue" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-navy mb-1.5">Email Address</label>
+                <input name="email" type="email" required placeholder="jordan@yourmail.com" class="w-full px-4 py-3 rounded-xl bg-ice border border-slate-200 text-sm focus:outline-none focus:border-solarBlue" />
+              </div>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-navy mb-1.5">Phone Number</label>
+                <input name="phone" placeholder="+1 (303) 000-0000" class="w-full px-4 py-3 rounded-xl bg-ice border border-slate-200 text-sm focus:outline-none focus:border-solarBlue" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-navy mb-1.5">Service Interested In</label>
+                <select name="service" class="w-full px-4 py-3 rounded-xl bg-ice border border-slate-200 text-sm focus:outline-none focus:border-solarBlue">
+                  <option>Residential Solar</option>
+                  <option>Battery Storage &amp; Backup</option>
+                  <option>Maintenance &amp; Repair</option>
+                  <option>Commercial Solar</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-navy mb-1.5">Property Location / ZIP</label>
+              <input name="location" placeholder="City or ZIP / Postcode" class="w-full px-4 py-3 rounded-xl bg-ice border border-slate-200 text-sm focus:outline-none focus:border-solarBlue" />
+            </div>
+            <button type="submit" class="w-full py-3.5 rounded-full bg-solarBlue hover:bg-solarBlueHover text-white text-sm font-bold shadow-lg transition">
+              Get My Free Solar Assessment →
+            </button>
+          </form>
+
+          <div id="quoteSuccess" class="hidden text-center py-10 space-y-3">
+            <div class="w-14 h-14 rounded-full bg-spark/40 text-navy flex items-center justify-center mx-auto text-2xl font-bold">✓</div>
+            <h3 class="text-xl font-bold text-navy">Request Received!</h3>
+            <p class="text-sm text-slate-500 max-w-sm mx-auto">Thanks for reaching out to LUMEVOLT. A solar specialist will contact you within one business day.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== ABOUT US VIEW ==================== -->
+  <main id="view-about" class="hidden">
+    <!-- A1. About Hero (Deep Navy) -->
+    <section class="bg-navy py-20 lg:py-24 px-5 sm:px-8 text-white">
+      <div class="max-w-[1440px] mx-auto grid lg:grid-cols-12 gap-12 items-center reveal">
+        <div class="lg:col-span-6 space-y-5">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-[11px] font-bold uppercase tracking-wider text-blue-100">
+            <span class="w-1.5 h-1.5 rounded-full bg-spark"></span>
+            <span>About LUMEVOLT</span>
+          </div>
+          <h1 class="text-4xl sm:text-5xl lg:text-[60px] font-extrabold tracking-tight leading-[1.08]">
+            Clarity, Care &amp;<br />Dependable Solar<br />Since Day One.
+          </h1>
+          <p class="text-sm sm:text-base text-blue-100/85 max-w-xl leading-relaxed">
+            We believe going solar should feel straightforward. LUMEVOLT pairs honest property assessments with clean installation practices and long-term support across residential and commercial projects.
+          </p>
+        </div>
+        <div class="lg:col-span-6">
           <div class="relative w-full">
             <img
               src="https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=900&q=80"
