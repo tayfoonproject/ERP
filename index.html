@@ -145,9 +145,6 @@
   <div id="toastRoot" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2.5rem)] pointer-events-none"></div>
 
   <script>
-    // =========================================================================
-    // DEFAULT UK SAMPLE DATA & LOCALSTORAGE
-    // =========================================================================
     const STORAGE_KEY = 'clientloop_erp_uk_v2';
 
     function isoOffsetDays(days) {
@@ -174,7 +171,6 @@
           text:
             "Hi {name}, it's the team at {business}. As a thank you for being a past customer, enjoy 15% off your next booking this month — or refer a friend and you both get 15% off! Just reply here to book a slot.",
         },
-        // Unconfirmed website leads & future scheduled bookings (NOT today's active workboard)
         bookings: [
           {
             id: 'bk-1',
@@ -210,7 +206,6 @@
             notes: 'Parked outside Unit 4.',
           },
         ],
-        // Active jobs scheduled for today
         todaysJobs: [
           {
             id: 'job-1',
@@ -246,7 +241,6 @@
             date: today,
           },
         ],
-        // Completed jobs sitting in the Review Queue (stays here with status + notes)
         finishedJobs: [
           {
             id: 'fin-1',
@@ -255,7 +249,7 @@
             service: 'Premium Callout Service',
             completedDate: today,
             amountPaid: 210,
-            reviewStatus: 'Not Sent', // Not Sent | Message Sent | Reviewed
+            reviewStatus: 'Not Sent',
             note: '',
           },
           {
@@ -269,7 +263,6 @@
             note: 'Opened WhatsApp yesterday afternoon.',
           },
         ],
-        // Deduplicated list for Past Clients / Offers WhatsApp queue
         pastClients: [
           {
             id: 'pc-1',
@@ -296,7 +289,6 @@
             offerSent: false,
           },
         ],
-        // Revenue ledger
         payments: [
           {
             id: 'pay-1',
@@ -331,7 +323,6 @@
             date: yesterday,
           },
         ],
-        // Simple material & stock inventory
         inventory: [
           { id: 'inv-1', name: 'Replacement Filter Kit', sku: 'FLT-102', qty: 14, minQty: 5, unitCost: 18 },
           { id: 'inv-2', name: 'Cleaning Solution (5L)', sku: 'CLN-500', qty: 3, minQty: 6, unitCost: 22 },
@@ -357,14 +348,9 @@
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {
-        // Ignore quota warnings gracefully
-      }
+      } catch (e) {}
     }
 
-    // =========================================================================
-    // HELPERS
-    // =========================================================================
     function escapeHtml(str) {
       return String(str ?? '')
         .replace(/&/g, '&amp;')
@@ -428,8 +414,7 @@
     }
 
     function closeModal() {
-      const root = document.getElementById('modalRoot');
-      root.classList.add('hidden');
+      document.getElementById('modalRoot').classList.add('hidden');
     }
 
     function toggleMobileSidebar(open) {
@@ -459,14 +444,10 @@
       }
     }
 
-    // Close modal when clicking backdrop
     document.getElementById('modalRoot').addEventListener('click', (e) => {
       if (e.target.id === 'modalRoot') closeModal();
     });
 
-    // =========================================================================
-    // NAVIGATION & HEADER META
-    // =========================================================================
     const NAV_ITEMS = [
       {
         id: 'bookings',
@@ -557,39 +538,22 @@
 
       const main = document.getElementById('appMain');
       switch (state.activeView) {
-        case 'bookings':
-          main.innerHTML = renderBookings();
-          break;
-        case 'today':
-          main.innerHTML = renderTodaysJobs();
-          break;
-        case 'finished':
-          main.innerHTML = renderFinishedJobs();
-          break;
-        case 'offers':
-          main.innerHTML = renderOffers();
-          break;
-        case 'revenue':
-          main.innerHTML = renderRevenue();
-          break;
-        case 'inventory':
-          main.innerHTML = renderInventory();
-          break;
-        default:
-          main.innerHTML = renderBookings();
+        case 'bookings': main.innerHTML = renderBookings(); break;
+        case 'today': main.innerHTML = renderTodaysJobs(); break;
+        case 'finished': main.innerHTML = renderFinishedJobs(); break;
+        case 'offers': main.innerHTML = renderOffers(); break;
+        case 'revenue': main.innerHTML = renderRevenue(); break;
+        case 'inventory': main.innerHTML = renderInventory(); break;
+        default: main.innerHTML = renderBookings();
       }
     }
 
-    // =========================================================================
-    // VIEW 1: BOOKINGS (UNCONFIRMED LEADS & FUTURE BOOKINGS)
-    // =========================================================================
     function renderBookings() {
       const tbcCount = state.bookings.filter((b) => !b.date).length;
       const futureCount = state.bookings.filter((b) => !!b.date).length;
 
       return `
         <div class="view-enter space-y-5">
-          <!-- Top Summary & CTA -->
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="flex flex-wrap items-center gap-2">
               <span class="px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-xs font-semibold">${tbcCount} Needs Date</span>
@@ -601,7 +565,6 @@
             </button>
           </div>
 
-          <!-- Table Card -->
           <div class="bg-white border border-[#E5E7EB] rounded-2xl shadow-card overflow-hidden">
             ${
               state.bookings.length === 0
@@ -850,16 +813,12 @@
       showToast(`${b.name} moved to Today's Jobs`);
     }
 
-    // =========================================================================
-    // VIEW 2: TODAY'S JOBS (CARD WORKBOARD + WRAP-UP MODAL)
-    // =========================================================================
     function renderTodaysJobs() {
       const totalValue = state.todaysJobs.reduce((sum, j) => sum + (Number(j.price) || 0), 0);
       const totalBalance = state.todaysJobs.reduce((sum, j) => sum + Math.max(0, (Number(j.price) || 0) - (Number(j.paid) || 0)), 0);
 
       return `
         <div class="view-enter space-y-5">
-          <!-- KPI Strip -->
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div class="bg-white border border-[#E5E7EB] rounded-2xl p-4 shadow-card">
               <div class="text-xs font-semibold text-slate-500">Jobs Scheduled Today</div>
@@ -875,7 +834,6 @@
             </div>
           </div>
 
-          <!-- Job Cards -->
           ${
             state.todaysJobs.length === 0
               ? `<div class="bg-white border border-[#E5E7EB] rounded-2xl p-10 text-center shadow-card">
@@ -1040,9 +998,6 @@
       render();
     }
 
-    // =========================================================================
-    // VIEW 3: FINISHED JOBS (REVIEW QUEUE)
-    // =========================================================================
     function renderFinishedJobs() {
       const notSentCount = state.finishedJobs.filter((j) => j.reviewStatus === 'Not Sent').length;
       const sentCount = state.finishedJobs.filter((j) => j.reviewStatus === 'Message Sent').length;
@@ -1050,7 +1005,6 @@
 
       return `
         <div class="view-enter space-y-5">
-          <!-- Info & Counters -->
           <div class="bg-white border border-[#E5E7EB] rounded-2xl p-4 shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h2 class="text-sm font-bold text-[#0F172A]">Google Review Queue</h2>
@@ -1063,7 +1017,6 @@
             </div>
           </div>
 
-          <!-- List -->
           <div class="space-y-3">
             ${
               state.finishedJobs.length === 0
@@ -1117,8 +1070,7 @@
       const job = state.finishedJobs.find((j) => j.id === id);
       if (!job) return;
       const order = ['Not Sent', 'Message Sent', 'Reviewed'];
-      const nextIdx = (order.indexOf(job.reviewStatus) + 1) % order.length;
-      job.reviewStatus = order[nextIdx];
+      job.reviewStatus = order[(order.indexOf(job.reviewStatus) + 1) % order.length];
       saveState();
       render();
       showToast(`${job.name}: ${job.reviewStatus}`);
@@ -1138,18 +1090,13 @@
       const url = `https://wa.me/${cleanPhoneForWhatsApp(job.phone)}?text=${encodeURIComponent(msg)}`;
       window.open(url, '_blank', 'noopener,noreferrer');
 
-      if (job.reviewStatus === 'Not Sent') {
-        job.reviewStatus = 'Message Sent';
-      }
+      if (job.reviewStatus === 'Not Sent') job.reviewStatus = 'Message Sent';
       addPastClientIfMissing(job.name, job.phone, job.service, job.completedDate);
       saveState();
       render();
       showToast(`WhatsApp opened for ${job.name} & added to Offers list`);
     }
 
-    // =========================================================================
-    // VIEW 4: PAST CLIENTS / OFFERS (CLEAN TEXT-ONLY WHATSAPP QUEUE)
-    // =========================================================================
     function renderOffers() {
       const total = state.pastClients.length;
       const sentCount = state.pastClients.filter((c) => c.offerSent).length;
@@ -1158,7 +1105,6 @@
 
       return `
         <div class="view-enter grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          <!-- Left Composer Card -->
           <div class="lg:col-span-5 bg-white border border-[#E5E7EB] rounded-2xl p-5 shadow-card space-y-4">
             <div>
               <h2 class="text-sm font-bold text-[#0F172A]">Offer Campaign Composer</h2>
@@ -1196,7 +1142,6 @@
             </div>
           </div>
 
-          <!-- Right Queue & Client List -->
           <div class="lg:col-span-7 bg-white border border-[#E5E7EB] rounded-2xl shadow-card overflow-hidden">
             <div class="px-5 py-4 border-b border-[#E5E7EB] flex items-center justify-between">
               <h3 class="text-sm font-bold text-[#0F172A]">Past Clients Queue (${total})</h3>
@@ -1294,9 +1239,6 @@
       showToast('Offer queue reset — ready for a new campaign');
     }
 
-    // =========================================================================
-    // VIEW 5: REVENUE
-    // =========================================================================
     function renderRevenue() {
       const totalCollected = state.payments.reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
       const unpaidToday = state.todaysJobs.reduce((sum, j) => sum + Math.max(0, (Number(j.price) || 0) - (Number(j.paid) || 0)), 0);
@@ -1355,9 +1297,6 @@
       `;
     }
 
-    // =========================================================================
-    // VIEW 6: INVENTORY
-    // =========================================================================
     function renderInventory() {
       const lowStockCount = state.inventory.filter((i) => i.qty <= i.minQty).length;
       return `
@@ -1485,9 +1424,6 @@
       showToast('Material added to inventory');
     }
 
-    // =========================================================================
-    // SETTINGS & RESET MODALS
-    // =========================================================================
     function openSettingsModal() {
       openModal(`
         <form onsubmit="handleSaveSettings(event)" class="p-6 space-y-4">
@@ -1549,11 +1485,8 @@
       showToast('Demo data reset');
     }
 
-    // Boot application
     window.addEventListener('DOMContentLoaded', render);
   </script>
 </body>
 </html>
 ```[cite: 2]
-
-Notice that in `loadState()`, `{ ...getDefaultState(), ...parsed }` only shallow-merges top-level keys, so if you ever change the default seed arrays and want a clean reload on a laptop demo, **Reset Demo** is the safest way to re-seed everything[cite: 2]. Do you want any edits to this ERP before you push it?
